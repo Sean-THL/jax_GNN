@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 
-def publish(directory,video=True,html_only=False,destination=None,two_d_only=False):
+def publish(directory,video=True,html_only=False,destination=None,two_d_only=False,visualization=None):
     if html_only and two_d_only:
         raise ValueError('--html-only and --2d-only are mutually exclusive')
     paths=[directory/f'{name}.json' for name in ('svgd','mppi') if (directory/f'{name}.json').exists()]
@@ -18,6 +18,8 @@ def publish(directory,video=True,html_only=False,destination=None,two_d_only=Fal
     keys=('start','goal','config','parameters','summary','waypoints','controls','graphs','motion','collision_metrics','visualization','field_traversal')
     payload=[{k:d[k] for k in keys if k in d} for d in data]
     for compact,raw in zip(payload,data):
+        if visualization:
+            compact['visualization']={**raw.get('visualization',{}),**visualization}
         if 'planner_report' in raw:
             compact['summary']=dict(compact['summary'],cost=raw['planner_report']['cost'],selected_population=raw['planner_report']['selected_population'])
     template=Path(__file__).with_name('corridor_viewer.html').read_text()
@@ -94,9 +96,13 @@ def main():
     p.add_argument('--html-only',action='store_true',help='Refresh interactive playback without rendering figures or movies')
     p.add_argument('--2d-only',dest='two_d_only',action='store_true',help='Render top-down figures/video without creating HTML')
     p.add_argument('--destination',type=Path,help='Write playback HTML to this path while reading the original saved results')
+    p.add_argument('--version',help='Presentation version label; saved trajectory results remain unchanged')
+    p.add_argument('--title',help='Override the interactive presentation title')
+    p.add_argument('--persistent-paths',action=argparse.BooleanOptionalAction,default=None,help='Show growing flown paths by default')
     a=p.parse_args()
     if a.html_only and a.two_d_only:p.error('--html-only and --2d-only are mutually exclusive')
-    publish(a.input,a.video,a.html_only,a.destination,a.two_d_only)
+    visual={key:value for key,value in dict(version=a.version,title=a.title,persistent_paths=a.persistent_paths).items() if value is not None}
+    publish(a.input,a.video,a.html_only,a.destination,a.two_d_only,visual)
 
 
 if __name__=='__main__':main()
