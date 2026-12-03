@@ -44,23 +44,36 @@ robustness surrogate. Four methods are available:
 
 | Result key | Method |
 | --- | --- |
-| `simple` | Goal, motion, collision, and speed costs, followed by joint CP/separation acceptance |
-| `soft_degree` | Smooth degree-shortfall guidance, followed by joint CP/separation acceptance |
+| `simple` | Goal, motion, collision, and speed costs, followed by CP acceptance |
+| `soft_degree` | Smooth degree-shortfall guidance, followed by CP acceptance |
 | `gnn_cp_spsa` | The same guidance plus a learned CP-bound penalty with an SPSA gradient; previously `gnn_cp` |
-| `gnn_cp_autodiff` | Smooth graph and GNN expected-class surrogate with direct position gradients, followed by joint CP/separation acceptance |
+| `gnn_cp_autodiff` | Smooth graph and GNN expected-class surrogate with direct position gradients, followed by CP acceptance |
 
 `soft_degree` uses `degree_weight` for the smooth penalty and sets `cp_weight`
 to zero. It computes hard-graph CP bounds for acceptance, rather than using
 those bounds to guide movement. `gnn_cp_spsa` also uses `cp_weight` to guide
 movement through SPSA. All methods select the cheapest candidate whose CP
-bound meets the target at every future waypoint and whose motion maintains
-the minimum separation, or return no feasible trajectory. Goal arrival remains
-a soft cost. The final collision filter is enabled by default and checks
-between waypoints under the dynamics model. The first three retain their existing behavior. The fourth adds a continuous
+bound meets the target at every future waypoint, or return no feasible trajectory.
+Goal arrival and robot-to-robot collision avoidance are soft costs.
+The robot-pair collision filter is disabled by default (`collision_filter=false`).
+The obstacle study retains hard obstacle clearance and graph sanity checks. The first three retain their existing behavior. The fourth adds a continuous
 GNN surrogate; it does not differentiate the discrete CP lower bound itself.
 See [planning/README.md](planning/README.md) for the pipeline and run commands.
 Existing result files keep their historical method names. Some use the temporary
 name `cp_penalty` for what is now called `soft_degree`.
+
+## Single-integrator obstacle experiment
+
+The [updated soft-collision study](reports/trials/11-15/single_integrator_obstacle_soft_collision/REPORT.md)
+compares required robustness 10, 20 and 25 with a 3 m circular obstacle that
+blocks motion and communication. It uses 50 robots, 100 particles, collision
+weight 1000 and soft goals. See the [run commands](planning/README.md#single-integrator-circle-obstacle-study-1115).
+New obstacle runs use collision avoidance only as a soft cost (weight 1000),
+with results saved separately under `single_integrator_obstacle_soft_collision`.
+The [previous hard-filter experiment](reports/trials/11-15/single_integrator_obstacle/REPORT.md) is preserved separately.
+Earlier 11/12 single-integrator optimization results are superseded because
+their base objective used the wrong rollout; this study uses the corrected SI
+cost and corrected no-obstacle baselines.
 
 ## Code layout
 
@@ -316,3 +329,68 @@ bucket, validation shape, or partial batch can still trigger compilation.
 The initial JSON parse loads the complete source file into host memory. Use
 `--limit` for smoke tests and `--no-jit` only for debugging. Check the printed
 `Devices:` line at startup to confirm whether JAX selected CPU or GPU.
+
+The [larger-circle visualization](reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/REPORT.md)
+uses a 5 m obstacle and natural individual side choices, with no fixed group sizes.
+It shows selected trajectories separately from two-sided candidates rejected
+by the robustness checks.
+
+The [current r=10 waiting study](reports/trials/11-15/r10_staggered_small_robots/paper/README.md)
+uses 0.10 m robot radii, a 0.25 m soft separation target and staggered cohort
+proposals. It exports publication figures and supplementary videos; see the
+[active workflow](planning/README.md#current-r10-waiting-experiment-and-publication-exports).
+
+[Experiment wrap-up — soft robot-to-robot collision avoidance only](reports/experiment_wrapup/11-16/SUMMARY.md)
+collects the saved studies, full results tables, solving times and visualization
+links. Hard robot-pair-filter outcomes are excluded; superseded SI results are
+kept in a separate audit appendix.
+
+## Narrow corridor and optimizer comparison (11-23 queued)
+
+The 11-23 single-integrator corridor trial keeps SVGD as the baseline and adds
+MPPI-style control sampling with the same cost and final filters. Its defaults
+are 50 robots, required r=10, 320 steps at 0.05 s (16 s), 100 particles, 10
+updates, and a 0.80 m passage. Robot radius is 0.10 m; robot-pair separation and
+goals remain soft costs. Walls block motion and communication. Waiting is
+seeded in open-loop proposals, not implemented as a reactive controller.
+
+See [configuration](planning/examples/narrow_corridor.json),
+[run commands and limitations](planning/README.md#narrow-corridor-matched-svgd-and-mppi-trial),
+and [local playback](reports/trials/11-23/corridor/playback.html).
+
+## Normal-flow 3D corridor playback (11-24)
+
+The latest visualization uses continuous single-integrator motion with no
+prescribed waiting or regrouping. Its full-screen 3D view includes drone models,
+group tracking, passage and first-person cameras, links, trails, goals, and compact
+network/separation charts. See [playback](reports/trials/11-24/corridor_flow/playback.html),
+[configuration](planning/examples/narrow_corridor_flow.json), and
+[run/export commands](planning/README.md#normal-corridor-flow-and-full-screen-3d-visualization-11-24).
+The 11-23 results above remain the historical queued experiment.
+
+## Professional light-theme demonstration (12-02)
+
+The latest presentation uses an off-white 3D scene, subtle grey grid, white
+panels and compact controls, with extra details expandable. Open the
+[interactive demo](reports/demos/12-02/light_corridor/playback.html), or the
+[SVGD](reports/demos/12-02/light_corridor/svgd_light.mp4) and
+[MPPI](reports/demos/12-02/light_corridor/mppi_light.mp4) 1080p/30 fps videos.
+The saved normal-flow trajectories and single-integrator dynamics are unchanged.
+[Rebuild/export instructions](planning/README.md#professional-light-theme-demonstration-12-02).
+
+## V1 and V2 demonstration library
+
+[V1](reports/demos/V1/playback.html) preserves the approved corridor demo,
+including videos, renderer sources and checksums.
+[V2](reports/demos/V2/playback.html) adds seven scattered circular pillars and
+persistent, individually colored robot flight paths. Its
+[video](reports/demos/V2/svgd_v2.mp4) uses the full-environment camera.
+[Open the version library](reports/demos/index.html).
+V2 retains the 50-robot single-integrator SVGD baseline, r=10, R=3 m,
+soft goals and soft robot-pair avoidance.
+Configuration: [scattered_obstacles_v2_through.json](planning/examples/scattered_obstacles_v2_through.json).
+
+The current V2 closes the upper and lower outside lanes with solid border
+obstacles. All 50 robots are verified to cross the internal passages and exit
+on the goal side; the earlier outer-detour presentation is archived separately.
+Configuration: [scattered_obstacles_v2_through.json](planning/examples/scattered_obstacles_v2_through.json).

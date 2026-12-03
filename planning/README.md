@@ -1,11 +1,293 @@
 # Experimental SVGD + conformal GATv2 planner
 
+## Demonstration versions: V1 and V2
+
+**V1** is the approved light-theme corridor demo, preserved byte-for-byte in
+[`reports/demos/V1`](../reports/demos/V1/playback.html), with its videos,
+renderer source snapshot and checksums in `version.json`.
+
+**V2** adds seven scattered circular pillars, solid border obstacles that close
+both outside lanes, and a persistent
+colored flight path for each robot. The solid paths grow from each robot's
+start to its current position. They do not show future motion, and rewinding
+hides later segments. Select a robot to emphasize its path and dim the others;
+toggle paths in **Display options**. Dashed grey lines remain communication links.
+
+Open [V2](../reports/demos/V2/playback.html) or watch
+[the V2 video](../reports/demos/V2/svgd_v2.mp4).
+The full-environment camera shows the field and accumulated paths; group tracking
+and first-person views are also available.
+
+The V2 run uses the SVGD baseline, 50 planar single-integrator robots, required
+r=10, communication radius 3 m, 100 particles, 10 updates, and 320 steps at
+0.05 s (16 s). The workspace is 28×12 m, with start/goal centers 20 m apart.
+Circular pillars block both motion and line-of-sight communication. Goals and
+robot-pair avoidance remain soft costs; there is no prescribed waiting schedule.
+The final CP, necessary graph, continuous obstacle and workspace checks remain
+in place. CP predictions on occluded graphs are not calibrated guarantees.
+
+Configuration: [`examples/scattered_obstacles_v2_through.json`](examples/scattered_obstacles_v2_through.json).
+`obstacle_count` and `experiment.seed` control the reproducible field. The actual
+pillar centers/radii are stored in each result's `config.circular_obstacles`.
+Route proposals use an inflated-obstacle visibility graph and continuously
+deform the formation near obstacles; optimization still updates free velocity
+controls, including endpoints. Goal arrival remains soft.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/scattered_obstacles_v2_through.json \
+  --output reports/trials/12-02/scattered_obstacles_v2_through
+
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/12-02/scattered_obstacles_v2_through --html-only \
+  --destination reports/demos/V2/playback.html
+
+.venv/bin/python -m planning.render_corridor_3d \
+  --input reports/demos/V2/playback.html --camera overview --fps 30 \
+  --output reports/demos/V2/svgd_v2.mp4
+```
+
+Choose a new output path for a different experiment or video export. Browser
+checks verify seven actual pillar meshes, 50 independent colored paths, complete
+history, rewind behavior, focus and visibility controls. The full unit suite
+passes 106 tests. The saved V2 selection passes the current filters and all 50
+robots finish within 0.5 m of their goals; robot-pair overlaps remain because
+pair avoidance is soft.
+
+### Through-field verification
+
+The updated V2 has border obstacles spanning x ∈ [−8, 8] m and closing the
+upper y ∈ [3, 6] m and lower y ∈ [−6, −3] m lanes. One upper edge pillar is moved
+onto the border. These are real planner obstacles: they affect costs, hard
+continuous collision checks and line-of-sight communication. The old detour
+is now rejected by the obstacle filter.
+
+`field_traversal` verifies each robot crosses every internal gate in the
+left-to-right direction, remains within its allowed gap and exits beyond the
+right edge. The saved updated V2 has **50/50 robots through all seven gates,
+zero outer-passage violations, and all 50 finishing within 0.5 m of their goals**.
+This verification reports the result; it does not turn the soft goal cost into
+an endpoint constraint. The full suite passes **106 tests**.
+
+The earlier outer-detour presentation is preserved locally in
+`reports/demos/V2_detour_archive`. V1 is unchanged.
+
+## Professional light-theme demonstration (12-02)
+
+The presentation now uses an off-white scene, subtle grey grid, white floating
+panels, compact metrics, and a single bottom control bar. It follows the
+[reference playground's](https://joonlee16.github.io/playground/strong-r-cbf.html)
+full-screen 3D layout. Planner tabs switch between the saved SVGD and MPPI
+results. IDs, trails, robot focus, velocity arrows and expanded metrics are in
+**Display options**; run details and full outcome counts remain expandable.
+The live separation readout and overlap indicator remain visible.
+
+This is a presentation update to the saved 11-24 normal-flow trajectories.
+It does not rerun optimization, change dynamics, add waits, or alter coordinates.
+The earlier dark-theme exports remain in their original experiment folder.
+
+Open [the light-theme viewer](../reports/demos/12-02/light_corridor/playback.html).
+Videos are [SVGD](../reports/demos/12-02/light_corridor/svgd_light.mp4) and
+[MPPI](../reports/demos/12-02/light_corridor/mppi_light.mp4).
+
+Rebuild the presentation separately from the experiment data:
+
+```bash
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/11-24/corridor_flow --html-only \
+  --destination reports/demos/12-02/light_corridor/playback.html
+
+.venv/bin/python -m planning.render_corridor_3d \
+  --input reports/demos/12-02/light_corridor/playback.html \
+  --method 0 --fps 30 --output reports/demos/12-02/light_corridor/svgd_light.mp4
+```
+
+Use `--method 1` and a different output filename for MPPI. Existing videos are
+protected against overwriting. The export supports `--fps 1` through `--fps 60`;
+30 fps produces smooth playback of the exact held-velocity motion between
+saved waypoints. Browser controls and layout are checked at 1920×1080 and
+1366×768. Styling lives in `corridor_demo.css`; Three.js scene materials and
+lighting live in `corridor_scene.js`.
+
+## Normal corridor flow and full-screen 3D visualization (11-24)
+
+The current corridor defaults use **normal continuous motion**, with no
+prescribed waiting, launch delays or regrouping phases. Geometry, single-integrator
+dynamics, 50 robots, r=10, R=3 m, collision weight 1000, body radius 0.10 m,
+soft pair threshold 0.25 m, and the 320 × 0.05 s budget remain the same.
+The optimizer can change velocity controls freely. The initial routes make
+continuous progress through the passage; they do not schedule holds.
+
+Edit [`examples/narrow_corridor_flow.json`](examples/narrow_corridor_flow.json).
+The historical queued experiment below remains available with
+`--scenario planning/examples/narrow_corridor.json --motion-mode queued`.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/narrow_corridor_flow.json --motion-mode flow \
+  --optimizers svgd mppi --output reports/trials/11-24/corridor_flow
+
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/11-24/corridor_flow --html-only
+
+xdg-open reports/trials/11-24/corridor_flow/playback.html
+```
+
+The playback opens directly into a full-screen 3D scene. It offers group
+tracking, a fixed passage view, a full-route view, a first-person camera,
+robot focus, velocity arrows, trails, IDs and communication-link toggles.
+Compact overlay charts show CP prediction, degree and minimum separation.
+There are no waiting-time readouts. Red quadrotor models follow the saved
+planar positions; the fixed visual height is decorative, not a 3D dynamics
+model. The camera can track motion without changing trajectories or time.
+The presentation follows the [reference playground](https://joonlee16.github.io/playground/strong-r-cbf.html).
+Its CBF controller and leader-relative strong-r metric are not part of this planner.
+
+Export an actual video of the 3D browser view (requires Chrome/Chromium,
+Node ≥22, FFmpeg, and internet access for the pinned Three.js modules):
+
+```bash
+.venv/bin/python -m planning.render_corridor_3d \
+  --input reports/trials/11-24/corridor_flow/playback.html \
+  --method 0 --output reports/trials/11-24/corridor_flow/svgd_3d.mp4
+
+.venv/bin/python -m planning.render_corridor_3d \
+  --input reports/trials/11-24/corridor_flow/playback.html \
+  --method 1 --output reports/trials/11-24/corridor_flow/mppi_3d.mp4
+```
+
+Video frames sample the saved motion at 20 fps, producing 1920×1080 MP4s.
+The 2D figures and movies produced by `publish_corridor` remain a separate
+scientific view. The new videos use the browser's 3D scene.
+
+Each optimizer now saves an atomic `*_restart.npz` after every population.
+Rerunning the identical command resumes interrupted work, including controls,
+gradients, RNG state, accepted candidates and counters. Completed matching
+optimizer results are reused. Changed inputs, model or settings are rejected;
+choose a new output directory for a different experiment. Resumed solving
+time includes completed checkpointed work and subsequent restart compilation.
+
+## Narrow corridor: matched SVGD and MPPI trial
+
+The historical 11-23 queued experiment uses its own configuration,
+[`examples/narrow_corridor.json`](examples/narrow_corridor.json), and runner.
+It keeps SVGD as the baseline and adds a centralized **MPPI-style** optimizer.
+Both minimize the same base costs plus the continuous GNN robustness surrogate,
+use the same initial population, and apply the same final acceptance checks.
+MPPI evaluates costs without derivatives and forms a softmax-weighted control
+mean, then samples temporally correlated perturbations. It retains the best
+sample and the weighted mean. The normalized-cost weighting follows the
+[MPPI baseline in the official MBD repository](https://github.com/LeCAR-Lab/model-based-diffusion/blob/main/mbd/planners/path_integral.py).
+MBD is a separate possible extension; it is not implemented or benchmarked here.
+
+| Corridor setting | Default |
+|---|---:|
+| Robots / required r | 50 / 10 |
+| Future steps (horizon steps) | 320 |
+| Sampling time / physical horizon | 0.05 s / 16 s |
+| Optimizer updates / particles | 10 / 100 |
+| Communication radius | 3 m |
+| Passage width / wall thickness | 0.80 m / 0.80 m |
+| Body radius / soft pair-separation threshold | 0.10 m / 0.25 m |
+| Collision cost weight | 1000 |
+| Start-to-goal center distance | 20 m |
+
+**Steps and horizon steps mean the same thing.** An iteration is an optimizer
+update, not physical time. The general `python -m planning` command retains its
+own defaults (16 particles, 5 iterations, horizon from its selected scenario).
+The new runner does not change those defaults or any historical result.
+
+Run from `jax_GNN` in your terminal:
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/narrow_corridor.json \
+  --optimizers svgd mppi --particles 100 --iterations 10 \
+  --steps 320 --sampling-time 0.05 --corridor-width 0.8 \
+  --output reports/trials/11-23/corridor_rerun
+
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/11-23/corridor_rerun
+
+xdg-open reports/trials/11-23/corridor_rerun/playback.html
+```
+
+Choose a new output directory for a rerun: existing optimizer result files are
+protected against overwriting. The publisher creates local HTML playback,
+MP4 movies, PDF snapshots and PNG previews. HTML has a trajectory selector,
+play/pause/reset, speed and time controls, robot focus, links, IDs, trails and
+live network charts. The optional 3D orbit/follow view loads Three.js from a CDN;
+the 2D playback works offline. Layout and controls are inspired by the
+[strong-r CBF demo](https://joonlee16.github.io/playground/strong-r-cbf.html),
+but this experiment does not implement that demo's CBF controller or its
+leader-relative strong-r metric.
+
+`corridor.py` generates room geometry and initial queued controls: approach the
+entrance, stagger passage times, regroup, then depart toward independent assigned
+goals. Some seeds are nearly simultaneous and others have longer delays. This is
+**one-shot planning**, with open-loop waiting proposals; there is no reactive
+priority controller or receding-horizon replanning. All velocity controls remain
+free during optimization, including the proposed holds. Queuing is encouraged by
+the geometry, proposals and soft costs; it is not guaranteed by a scheduling rule.
+
+The walls reach the workspace boundaries, so routes cannot bypass the passage.
+`rectangles.py` uses exact segment/box intersections to check held-velocity motion
+against conservatively inflated walls (body radius plus 0.05 m margin). Smooth
+wall/visibility penalties guide optimization; exact hard visibility determines
+the final communication graph. Wall and workspace clearance are hard filters.
+**Robot-to-robot collision rejection remains disabled, and goals remain soft.**
+
+Final acceptance checks every sampled state, including the fixed initial state:
+hard-graph CP prediction at least r, connected hard graph, minimum degree at
+least r, plus continuous wall/workspace clearance. These graph conditions are
+necessary, not sufficient, for actual r-robustness. The checkpoint's calibration
+does not establish coverage for wall-occluded graphs or adaptively selected
+trajectories. Accepted candidates can still have robot-pair collisions; results
+report continuous minimum separation and unique body-overlap pairs explicitly.
+No exact r is computed for 50 robots.
+
+Solving time includes optimizer work and final candidate filtering, including
+JAX compilation encountered in that solve. Scorer initialization, route seeding,
+post-run metrics and movie generation are excluded. The paired trial uses one
+seed and runs SVGD before MPPI in a shared process; caches and compilation may
+affect timings. A single trial is not a general speed or success-rate benchmark.
+
+Measured CUDA results, saved in `reports/trials/11-23/corridor`:
+
+| Optimizer | Solve (s) | Cost | Minimum CP prediction / degree | Unique overlapping body pairs | Mean goal error (m) |
+|---|---:|---:|---:|---:|---:|
+| SVGD baseline | 369.21 | 20.477 | 22 / 34 | 178 | 0.00953 |
+| MPPI-style | 410.35 | 24.639 | 22 / 31 | 173 | 0.0000164 |
+
+Both selections pass the current filters, remain connected at all sampled
+states, respect wall clearance and the velocity bound, and put all 50 robots
+within 0.5 m of their assigned goals. Neither is collision-free. Both have
+17.25 robot-seconds of waiting before the passage (summed across robots).
+MPPI retained an initial-population trajectory; none of its refinement samples
+improved the accepted result. Median update times were 32.17 s for SVGD and
+38.40 s for MPPI. This MPPI trial does not justify replacing SVGD on speed or
+optimization quality. Model-free cost sampling removes the guidance gradient
+but still pays for hard-graph GNN/CP evaluation and filtering.
+
+`validation.json` checks saved dynamics against controls, speed bounds,
+continuous wall clearance and degree metrics. Movies and the interactive
+playback show the selected paths, including their overlaps.
+
+Core tests:
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m unittest discover -s tests -q
+```
+
+The corridor runner defaults above are specific to this experiment. The normal
+planner behavior below continues to apply to its other scenarios.
+
 Normal planning and visualization runs default to **`gnn_cp_autodiff`**.
 Goal arrival is a **soft cost**, with `fixed_goal=false` explicitly recorded
 in the double-integrator scenarios. Its default cost includes goal, motion,
 collision, speed, smooth degree, terminal velocity, control effort, and the
-continuous GNN robustness surrogate. Final acceptance requires both hard-graph CP bounds and hard separation
-checks throughout the planned motion. Alternate methods require an explicit `--methods` selection.
+continuous GNN robustness surrogate. Final acceptance checks hard-graph CP bounds. Robot-to-robot separation is a soft cost
+by default (`collision_filter=false`); hard separation filtering is an optional historical variant. Alternate methods require an explicit `--methods` selection.
 
 The default demonstration now uses a **planar double integrator in SI units**.
 Historical waypoint-only results are reproducible using
@@ -131,16 +413,14 @@ shortfall penalty controlled by `cp_weight`, with an SPSA position gradient.
 `cp_weight`, with automatic position gradients. All methods use hard graphs
 for final CP acceptance.
 
-All runs finish with joint CP and separation acceptance, independent of
-`cp_weight` and `collision_weight`. With `collision_filter=true` (default),
-CP-passing candidates must also maintain `minimum_separation` throughout
-every motion interval, including the initial state.
-Every candidate seen during optimization must have a conformal lower bound
-at least `required_robustness` at every future waypoint. The planner returns
-the lowest-cost candidate passing both checks, or `(None, report)` with
-`status="no_feasible_trajectory"` if none pass. A scorer is required for every
-run. This enforces the predicted-bound condition; the calibration limitations
-below still apply to claims about actual robustness.
+All runs use hard-graph CP acceptance independently of `cp_weight`.
+Robot-to-robot collision avoidance is a soft cost by default:
+`collision_filter=false`. `collision_weight` controls the separation penalty;
+collisions can remain in an accepted trajectory. The planner selects the
+lowest-cost candidate passing the configured final checks, or returns
+`(None, report)` with `status="no_feasible_trajectory"`. Explicitly setting
+`collision_filter=true` enables the optional continuous robot-pair filter.
+CP/graph checks and hard obstacle clearance remain active in the circle study.
 
 The `gnn_cp_spsa` run penalizes a trajectory if the **minimum conformal lower bound over its future
 waypoints** is below `required_robustness`. For scenario files, this target is
@@ -726,39 +1006,99 @@ symbolic. The close-up reports negative surface gaps as BODY OVERLAP.
 weight-sweep report includes both, using the user's radius assumption on the
 recorded trajectories.
 
-## Joint final CP and collision filter
+## Optional hard robot-pair filter
 
-Final acceptance now requires both the CP target and collision clearance.
-`collision_filter=true` is the default in the API and example scenarios.
-For each candidate, CP bounds must meet `required_robustness` at every future
-waypoint, and all robot centers must stay at least `minimum_separation` apart.
-For the current body radius of 0.2 m, the 0.45 m threshold includes a 0.05 m
-surface gap. The check includes the initial configuration and the motion
-between waypoints, not just the stored positions.
+Robot-to-robot collision avoidance is a soft cost by default
+(`collision_filter=false`). The collision penalty remains in the objective;
+it does not guarantee zero collisions. Goal arrival is also soft.
 
-The double-integrator check minimizes pairwise separation over each quadratic
-constant-acceleration interval using endpoints and stationary points. Legacy
-waypoint plans are checked along straight-line segments. Sampled collisions
-are rejected first to avoid unnecessary root calculations. Checks use a
-1e-9 m comparison tolerance; this is numerical acceptance under the model,
-not an execution/estimation safety certificate.
+Set `collision_filter=true` explicitly to restore the historical joint
+CP/separation acceptance. That optional filter checks the initial state and
+every motion interval: quadratic double-integrator intervals or linear
+single-integrator/waypoint intervals. The current body radius is 0.2 m and
+the separation target is 0.45 m. The historical collision-weight tuning tools
+retain their explicit joint-filter policy for reproducing those experiments.
 
-The collision penalty still guides optimization. Goal arrival stays soft
-(`fixed_goal=false`), with no goal-distance acceptance threshold added. Only
-candidates passing both final checks enter cost ranking or become the retained
-incumbent. If none pass, the planner returns `None` with
-`status="no_feasible_trajectory"`. No rejected fallback is returned as a plan.
+The earlier 11/15 obstacle results used the hard robot-pair filter. They are
+preserved as historical results; disabling the filter requires a new run.
 
-Reports include `cp_passing_candidates`, `collision_rejected_candidates`,
-`passing_candidates` (joint passes), and the accepted plan's `separation_check`.
-Double-integrator reports also count rejection reasons. The terminal prints
-the rejection counts when no candidate passes. This policy applies to all
-four planners, regardless of penalty weights.
+### Single-integrator circle-obstacle study (11/15)
 
-Old videos and the 18-weight report used CP-only acceptance and include
-colliding trajectories. They are historical outputs, not accepted plans under
-the new policy. The tuning helper now defaults to the joint policy and a new
-output folder. Reproducing those historical CP-only trials requires the
-explicit `--legacy-cp-only` option. Do not mix the two policies in one trial
-folder. Accepted-motion visualizers stop with a clear message when no plan
-passed; they do not render a rejected candidate as a successful trajectory.
+Run the matched 50-robot cases at required r = 10, 20, and 25:
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials
+JAX_PLATFORMS=cpu .venv/bin/python -m planning.report_obstacle_trials
+.venv/bin/python -m planning.visualize_obstacle_trials
+```
+
+This study keeps 100 particles, 320 steps at dt=0.05 s (16 s), 5 updates,
+collision weight 1000, communication radius 3 m and body radius 0.2 m.
+Goals remain soft. A circular obstacle of radius 3 m sits halfway between
+the start and goal centroids. Hard motion acceptance checks the full interval
+against a center exclusion radius of 3.25 m. Links through the physical
+obstacle are removed from the hard graph used for CP inference. Smooth
+connection weights are multiplied by a differentiable visibility factor during
+optimization. The final filter also checks the fixed initial CP bound. For blocked communication,
+it rejects disconnected graphs and degree below r even when the GNN prediction
+is positive; these necessary conditions do not establish exact r-robustness.
+
+[Obstacle geometry and route seeds](obstacles.py),
+[trial runner](run_obstacle_trials.py), and
+[historical hard-filter report](../reports/trials/11-15/single_integrator_obstacle/REPORT.md).
+[Current soft-collision results and videos](../reports/trials/11-15/single_integrator_obstacle_soft_collision/REPORT.md).
+New runs save to `reports/trials/11-15/single_integrator_obstacle_soft_collision/`
+so they cannot reuse the earlier hard-filter results.
+Obstacle route seeds propose both sides without requiring a team split.
+Robot-pair separation is a soft cost with weight 1000, not a final filter.
+If no candidate passes CP, the necessary graph checks, and obstacle clearance,
+the planner returns no feasible trajectory. Movies then show an explicitly
+labeled rejected diagnostic candidate. These graphs introduce a distribution
+shift: the original conformal coverage has not been validated under occlusion.
+
+**Correction:** Earlier single-integrator optimization results in the 11/12
+report are superseded: their base objective used the double-integrator rollout.
+The shared `control_objective()` now uses the selected dynamics for both cost
+and gradients; the 11/15 baselines use this correction. Double-integrator
+results are unaffected.
+
+For just the three obstacle videos, run `planning.run_obstacle_trials --conditions obstacle`.
+Add `--combine` to `planning.visualize_obstacle_trials` to join r=10,20,25
+sequentially at full resolution in `three_targets.mp4`.
+
+### Larger circle and natural top/bottom routes
+
+The [5 m radius experiment](../reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/REPORT.md)
+keeps communication range at 3 m and robot collision avoidance as a soft cost
+(weight 1000). It uses 80 individual shortest-detour proposals plus 10 whole-team
+proposals on each side; no top/bottom robot count is imposed. Bounded seed timing
+preserves geometric obstacle clearance at the 3 m/s speed limit.
+
+`--record-split` archives a two-sided candidate separately from the selected
+plan. `--split-candidates` renders that candidate with explicit eligibility
+labels. A disconnected candidate remains rejected by the final graph checks.
+See the linked report for the exact CUDA and rendering commands.
+
+### Current r=10 waiting experiment and publication exports
+
+The active obstacle-trial defaults now use **r=10 only**, 50 single-integrator
+robots, body radius **0.10 m**, soft collision threshold **0.25 m**, and collision
+weight 1000. Robot-pair collision filtering remains off. Communication radius
+is 3 m and the obstacle radius is 5 m. Goals remain soft.
+
+The proposal set includes launch delays and intermediate pauses for five
+cohorts, with varying radial lanes; waiting is offered to the optimizer rather
+than imposed on the final trajectory. A connected chain alone does not imply
+r=10. Final CP, necessary graph, and obstacle-clearance checks remain active.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials
+JAX_PLATFORMS=cpu .venv/bin/python -m planning.publish_staggered --include-split-video
+```
+
+[Results, captions, vector figures and videos](../reports/trials/11-15/r10_staggered_small_robots/paper/README.md)
+are saved separately from earlier studies. Exports include 7.2-inch PDF/SVG
+figures, 600 dpi PNGs, and 1920×1080 videos. A waiting candidate that differs
+from the selected plan is labeled independently; rejected diagnostics are
+never shown as accepted plans. Historical studies require their original
+explicit settings when rerun because the active runner defaults have changed.
