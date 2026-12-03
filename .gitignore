@@ -211,3 +211,8 @@ training_data.json
 # Local planner inputs and generated experiment output
 /planning/examples/my_scenario.json
 /reports/svgd_*_candidates_seed*.json
+
+# Local restart state and transient render backups; keep results and media tracked.
+/reports/**/*_restart.npz
+/reports/**/*.tmp
+/reports/demos/**/previous_*
