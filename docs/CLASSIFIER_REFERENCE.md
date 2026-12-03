@@ -213,4 +213,3 @@ required.
 | `tests/` | Tests grouped away from runtime modules |
 | `scripts/run_all_variants.sh` | End-to-end comparison using public entry points |
 | `scripts/run_shared_variants.sh` | Matched-settings comparison using the integrated engine |
-
