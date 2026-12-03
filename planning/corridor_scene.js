@@ -29,7 +29,7 @@ async function mountScene(){
   function disposeGroup(group){group.traverse(o=>{if(o.geometry&&!([sphere,rotor,arm].includes(o.geometry)))o.geometry.dispose();if(o.material&&!([metal,red,rotorMat].includes(o.material))){if(o.material.map)o.material.map.dispose();o.material.dispose();}});group.clear();}
   function center(s){return s.p.reduce((sum,p)=>sum.add(new T.Vector3(p[0],0,-p[1])),new T.Vector3()).divideScalar(s.p.length);}
   function resetCamera(){const s=state(),mode=$('camera').value;previousCenter=center(s);orbit.enabled=mode!=='fpv';
-   if(mode==='overview'){orbit.target.set(0,0,0);camera.position.set(2,16,19);}
+   if(mode==='overview'){orbit.target.set(0,0,0);camera.position.set(...(data.visualization?.overview_position||[2,16,19]));}
    else if(mode==='passage'){orbit.target.set(0,0,0);camera.position.set(3.3,5.8,6.5);}
    else{const c=previousCenter;orbit.target.copy(c);camera.position.copy(c).add(new T.Vector3(2.0,3.4,4.2));}
    orbit.update();lastKey='';
@@ -52,7 +52,7 @@ async function mountScene(){
     const radiusRing=new T.Mesh(new T.RingGeometry(data.config.robot_radius-.004,data.config.robot_radius+.004,24),new T.MeshBasicMaterial({color:0xb85466,transparent:true,opacity:.12,side:T.DoubleSide}));radiusRing.rotation.x=-Math.PI/2;radiusRing.position.y=-.195;drone.add(radiusRing);
     moving.add(drone);drones.push(drone);
     const persistent=!!data.visualization?.persistent_paths;
-    const color=persistent?new T.Color().setHSL((.56+i*.61803398875)%1,.58,.27):new T.Color(0xb84a61);
+    const color=data.task?.group_ids?new T.Color([0x3973ad,0xbf7b28,0x8b55a3,0x238579][data.task.group_ids[i]]):(persistent?new T.Color().setHSL((.56+i*.61803398875)%1,.58,.27):new T.Color(0xb84a61));
     const geometry=new T.BufferGeometry();
     if(persistent){geometry.setFromPoints(data.path.map(p=>new T.Vector3(p[i][0],.21,-p[i][1])));geometry.setDrawRange(0,0);}
     const trail=new T.Line(geometry,new T.LineBasicMaterial({color,transparent:true,opacity:persistent?.70:.24}));trail.userData.interpolatedIndex=null;moving.add(trail);trails.push(trail);

@@ -7,15 +7,18 @@ from pathlib import Path
 import numpy as np
 
 
-def publish(directory,video=True,html_only=False,destination=None,two_d_only=False,visualization=None):
+def publish(directory,video=True,html_only=False,destination=None,two_d_only=False,visualization=None,result_names=None):
     if html_only and two_d_only:
         raise ValueError('--html-only and --2d-only are mutually exclusive')
-    paths=[directory/f'{name}.json' for name in ('svgd','mppi') if (directory/f'{name}.json').exists()]
+    names=result_names if result_names is not None else ('svgd','mppi')
+    if result_names and any(not (directory/f'{name}.json').is_file() for name in names):
+        raise FileNotFoundError('a requested result JSON does not exist')
+    paths=[directory/f'{name}.json' for name in names if (directory/f'{name}.json').exists()]
     if not paths:paths=[directory/'initial_proposal.json']
     data=[json.loads(p.read_text()) for p in paths]
     # Keep the embedded playback payload small; raw results retain all controls,
     # filter counters and proposal metadata for reproducibility.
-    keys=('start','goal','config','parameters','summary','waypoints','controls','graphs','motion','collision_metrics','visualization','field_traversal')
+    keys=('start','goal','config','parameters','summary','waypoints','controls','graphs','motion','collision_metrics','visualization','field_traversal','task','dispersion','robustness_certificate')
     payload=[{k:d[k] for k in keys if k in d} for d in data]
     for compact,raw in zip(payload,data):
         if visualization:
@@ -99,10 +102,11 @@ def main():
     p.add_argument('--version',help='Presentation version label; saved trajectory results remain unchanged')
     p.add_argument('--title',help='Override the interactive presentation title')
     p.add_argument('--persistent-paths',action=argparse.BooleanOptionalAction,default=None,help='Show growing flown paths by default')
+    p.add_argument('--results',nargs='+',help='Result JSON stems to include, in selector order; default: svgd mppi')
     a=p.parse_args()
     if a.html_only and a.two_d_only:p.error('--html-only and --2d-only are mutually exclusive')
     visual={key:value for key,value in dict(version=a.version,title=a.title,persistent_paths=a.persistent_paths).items() if value is not None}
-    publish(a.input,a.video,a.html_only,a.destination,a.two_d_only,visual)
+    publish(a.input,a.video,a.html_only,a.destination,a.two_d_only,visual,a.results)
 
 
 if __name__=='__main__':main()
