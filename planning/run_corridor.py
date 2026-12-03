@@ -68,7 +68,10 @@ def main():
     elif two_layer:
         if args.motion_mode!='flow':parser.error('two-layer corridor uses continuous-flow proposals')
         controls,timing=flow_controls(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed,passage_centers=centers)
-    else:controls,timing=(flow_controls if args.motion_mode=='flow' else queued_controls)(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed)
+    elif args.motion_mode=='queued':
+        controls,timing=queued_controls(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed,
+            smoothing_seconds=defaults.get('smoothing_seconds',0.))
+    else:controls,timing=flow_controls(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed)
     scorer=ConformalGraphScorer(Path(setup['checkpoint']),Path(setup['calibration']),cfg.cp_coverage,cfg.cp_kind)
     import hashlib
     scorer.checkpoint_signature=hashlib.sha256(Path(setup['checkpoint']).read_bytes()+Path(setup['calibration']).read_bytes()).hexdigest()

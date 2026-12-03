@@ -62,6 +62,7 @@ class PlannerConfig:
     goal_velocity: tuple = (0.0, 0.0)
     terminal_velocity_weight: float = 2.0
     control_weight: float = 0.01
+    control_rate_weight: float = 0.0  # SI velocity changes; DI acceleration changes
     robot_radius: float | None = None  # metres; None for historical point-only scenarios
     collision_filter: bool = False  # robot separation is a soft cost by default
 

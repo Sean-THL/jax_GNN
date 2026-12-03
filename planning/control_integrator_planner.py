@@ -23,10 +23,12 @@ def control_objective(u,start,goal,config):
     p,v=(rollout_single_integrator(u,start,config.sampling_time) if config.dynamics=='single_integrator'
          else rollout(u,start,jnp.asarray(config.initial_velocity),config.sampling_time))
     speed=jnp.sqrt(jnp.sum(v*v,axis=-1)+1e-12)
+    rate_cost=(config.control_rate_weight*jnp.mean((jnp.diff(u,axis=0)/config.sampling_time)**2)
+               if config.control_rate_weight else 0.)
     return (_smooth_cost_single(p,start,goal,replace(config,speed_weight=0.))
         +config.speed_weight*jnp.mean(jnp.maximum(speed-config.maximum_speed,0.)**2)
         +config.terminal_velocity_weight*jnp.mean((v[-1]-jnp.asarray(config.goal_velocity))**2)
-        +config.control_weight*jnp.mean(u*u))
+        +config.control_weight*jnp.mean(u*u)+rate_cost)
 
 
 def plan_control_integrator(start, goal, initial_controls, scorer, config, iterations, seed=42, record_particles=False, compare_cp_only=False, record_split=False, record_waiting=False, optimizer="svgd", mppi_noise=.15, mppi_temperature=1., checkpoint_path=None):
@@ -64,6 +66,8 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
         raise ValueError("initial_velocity and goal_velocity must be 2-D vectors")
     if config.obstacle_margin<0 or config.obstacle_weight<0 or config.visibility_temperature<=0:
         raise ValueError('obstacle margin/weight must be nonnegative and visibility temperature positive')
+    if not np.isfinite(config.control_rate_weight) or config.control_rate_weight<0:
+        raise ValueError('control_rate_weight must be finite and nonnegative')
     for circle in config.circular_obstacles:
         if len(circle)!=3 or not np.isfinite(circle).all() or circle[2]<=0:
             raise ValueError('circular obstacles require finite (cx,cy,radius>0)')

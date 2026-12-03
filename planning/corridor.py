@@ -14,7 +14,7 @@ def scene(robots=50,width=.8,seed=42):
     return start,goal,walls,(-14.,-4.,14.,4.)
 
 
-def queued_controls(start,goal,particles,steps,config,width=.8,seed=42):
+def queued_controls(start,goal,particles,steps,config,width=.8,seed=42,smoothing_seconds=0.):
     """Seed approach → staggered passage → regroup → departure.
 
     Timing is a proposal, not a rule enforced on optimized controls. No leader
@@ -23,6 +23,13 @@ def queued_controls(start,goal,particles,steps,config,width=.8,seed=42):
     """
     from planning.obstacles import obstacle_check
     rng=np.random.default_rng(seed);dt=config.sampling_time;horizon=steps*dt
+    if not np.isfinite(smoothing_seconds) or smoothing_seconds<0:
+        raise ValueError('smoothing_seconds must be finite and nonnegative')
+    def ramp_progress(q):
+        # Integrated smoothstep velocity: zero velocity at both ends, a
+        # constant-speed middle, and no time stretching of the full horizon.
+        f=.15;q=np.clip(q,0,1);z=q/f;w=(1-q)/f
+        return np.where(q<f,f*(z**3-.5*z**4),np.where(q>1-f,1-f-f*(w**3-.5*w**4),q-.5*f))/(1-f)
     times=np.arange(steps+1)*dt;n=len(start)
     left=start-start.mean(0)+[-2.9,0.]
     right=goal-goal.mean(0)+[2.9,0.]
@@ -38,7 +45,10 @@ def queued_controls(start,goal,particles,steps,config,width=.8,seed=42):
         speed=2.3+.5*((k//10)%5)/4
         controls=[];launches=[]
         for i in range(n):
-            route=np.array([left[i],[-.65,lanes[i]],[.65,lanes[i]],right[i]])
+            # Begin/finish the straight throat segment farther from the wall
+            # before temporal smoothing, so rounded corners retain clearance.
+            throat=1.2 if smoothing_seconds else .65
+            route=np.array([left[i],[-throat,lanes[i]],[throat,lanes[i]],right[i]])
             lengths=np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
             duration=lengths[-1]/min(speed,config.maximum_speed)
             launch=approach+rank[i]*headway
@@ -50,14 +60,24 @@ def queued_controls(start,goal,particles,steps,config,width=.8,seed=42):
                 progress=np.clip((times-launch)/duration,0,1)*lengths[-1]
                 samples[:,axis]=np.interp(progress,lengths,route[:,axis])
             before=times<approach;after=times>departure
-            samples[before]=start[i]+(left[i]-start[i])*(times[before]/approach)[:,None]
-            samples[after]=right[i]+(goal[i]-right[i])*((times[after]-departure)/(horizon-departure))[:,None]
+            before_progress=times[before]/approach
+            after_progress=(times[after]-departure)/(horizon-departure)
+            if smoothing_seconds:
+                before_progress=ramp_progress(before_progress);after_progress=ramp_progress(after_progress)
+            samples[before]=start[i]+(left[i]-start[i])*before_progress[:,None]
+            samples[after]=right[i]+(goal[i]-right[i])*after_progress[:,None]
             controls.append(np.diff(samples,axis=0)/dt);launches.append(launch)
         u=np.swapaxes(controls,0,1)
+        if smoothing_seconds:
+            from scipy.ndimage import gaussian_filter1d
+            smoothed=gaussian_filter1d(u,smoothing_seconds/dt,axis=0,mode='constant',cval=0.)
+            # Preserve each robot's total seed displacement. Optimizer endpoints
+            # remain free and all smoothed segments still undergo wall checks.
+            u=smoothed+(u.sum(axis=0)-smoothed.sum(axis=0))[None]/steps
         if np.linalg.norm(u,axis=-1).max()>config.maximum_speed+1e-5:raise ValueError('horizon too short for speed bound')
         path=start+dt*np.cumsum(u,axis=0)
         if not obstacle_check(start,path,config)['clear']:raise ValueError('queued seed intersects walls')
-        output.append(u);metadata.append(dict(headway_s=headway,launch_times_s=launches))
+        output.append(u);metadata.append(dict(headway_s=headway,launch_times_s=launches,smoothing_seconds=smoothing_seconds))
     return np.asarray(output),metadata
 
 

@@ -63,6 +63,27 @@ class CorridorTests(unittest.TestCase):
             self.assertTrue(obstacle_check(start,p,cfg)['clear'])
             self.assertLessEqual(np.linalg.norm(u,axis=-1).max(),cfg.maximum_speed+1e-5)
 
+    def test_smooth_queued_motion_reduces_velocity_jumps_and_stays_clear(self):
+        start,goal,walls,bounds=scene();cfg=replace(self.config(),rectangular_obstacles=walls,workspace_bounds=bounds)
+        original,_=queued_controls(start,goal,4,320,cfg)
+        smoothed,_=queued_controls(start,goal,4,320,cfg,smoothing_seconds=.25)
+        self.assertLess(np.mean(np.diff(smoothed,axis=1)**2),.2*np.mean(np.diff(original,axis=1)**2))
+        self.assertLess(np.linalg.norm(np.diff(smoothed,axis=1),axis=-1).max(),.4)
+        for u in smoothed:
+            p=start+cfg.sampling_time*np.cumsum(u,axis=0)
+            self.assertTrue(obstacle_check(start,p,cfg)['clear'])
+            self.assertLessEqual(np.linalg.norm(u,axis=-1).max(),cfg.maximum_speed+1e-5)
+            np.testing.assert_allclose(p[-1],goal,atol=1e-5)
+
+    def test_control_rate_cost_discourages_abrupt_changes_with_finite_gradient(self):
+        from planning.control_integrator_planner import control_objective
+        cfg=replace(self.config(),goal_weight=0.,path_weight=0.,collision_weight=0.,speed_weight=0.,degree_weight=0.,
+            obstacle_weight=0.,terminal_velocity_weight=0.,control_weight=0.,control_rate_weight=1.)
+        start=jnp.array([[-2.,0.],[-2.,1.]])
+        steady=jnp.full((8,2,2),.1);abrupt=steady.at[::2].set(-.1)
+        self.assertLess(float(control_objective(steady,start,start,cfg)),float(control_objective(abrupt,start,start,cfg)))
+        self.assertTrue(np.isfinite(jax.grad(lambda u:control_objective(u,start,start,cfg))(abrupt)).all())
+
     def test_two_layer_flow_clears_both_narrow_gates(self):
         from planning.corridor import flow_controls
         start,goal,_,bounds=scene()
