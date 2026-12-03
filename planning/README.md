@@ -1,6 +1,25 @@
 # Experimental SVGD + conformal GATv2 planner
 
-## Demonstration versions: V1, V2 and V3
+## Demonstration versions: V1, V2, V3 and V4
+
+**V4** presents the original 11-23 queued corridor results in the current light
+3D viewer. Open [V4](../reports/demos/V4/playback.html), with SVGD and MPPI
+available in the planner selector, or watch the
+[SVGD](../reports/demos/V4/svgd_v4.mp4) and
+[MPPI](../reports/demos/V4/mppi_v4.mp4) videos. It reuses the saved trajectories,
+including seeded waiting, without rerunning optimization. The reproducing
+scenario is [`examples/original_corridor_v4.json`](examples/original_corridor_v4.json).
+This trial used 100 particles, 10 updates, 50 SI robots and r=10. Waiting comes
+from the queued initial proposals; there is no reactive scheduling controller.
+
+To rebuild the presentation from the saved original trial:
+
+```bash
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/11-23/corridor --html-only \
+  --destination reports/demos/V4/playback.html \
+  --version V4 --title "Original corridor: staggered entry" --persistent-paths
+```
 
 **V3** places two 0.80 m narrow openings in series at x = −2 m and +2 m.
 Open [V3 playback](../reports/demos/V3/playback.html) or watch the

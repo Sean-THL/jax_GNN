@@ -20,6 +20,16 @@ V3 has two 0.80 m openings at x = −2 m and +2 m. These are 3D views of planar
 motion. Goals and robot-pair avoidance are soft costs; overlaps can occur.
 The [demo library](reports/demos/index.html) also contains V2's pillar field.
 
+**V4** revisits the original corridor trial, with staggered-entry/queued
+initial proposals. It presents the saved SVGD (369 s) and MPPI (410 s) results
+in the current light 3D viewer. This differs from V1's continuous-flow proposals:
+waiting is seeded into the original proposals, rather than decided by a reactive
+controller. Open [V4 playback](reports/demos/V4/playback.html), or watch the
+[SVGD video](reports/demos/V4/svgd_v4.mp4) and
+[MPPI video](reports/demos/V4/mppi_v4.mp4).
+V4 retains the original 100 particles and 10 updates; its saved trajectories
+are reused without a new optimization run.
+
 ### Start the demo website
 
 From a checkout of this branch:
@@ -36,6 +46,7 @@ run only the server command. Leave that terminal running, then open:
 - **Library:** http://localhost:8080/reports/demos/
 - **V1:** http://localhost:8080/reports/demos/V1/playback.html
 - **V3:** http://localhost:8080/reports/demos/V3/playback.html
+- **V4:** http://localhost:8080/reports/demos/V4/playback.html
 
 Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
 control communication links, robot IDs, flight paths and expanded metrics.
