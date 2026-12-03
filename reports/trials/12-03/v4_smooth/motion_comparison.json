@@ -1,0 +1,44 @@
+{
+  "original": {
+    "max_velocity_jump_mps": 2.4250104153683054,
+    "rms_velocity_change_rate": 3.030979228903046,
+    "mean_squared_velocity_change_rate": 9.186835086041704,
+    "summary": {
+      "optimizer": "svgd",
+      "status": "feasible",
+      "solving_seconds": 369.21496076100084,
+      "minimum_cp_bound": 22,
+      "minimum_degree": 34,
+      "maximum_components": 1,
+      "physical_overlap_pairs": 178,
+      "minimum_separation_m": 0.002129871447353508,
+      "goal_mean_error_m": 0.009533205909219338,
+      "queue_wait_robot_seconds": 17.25,
+      "final_arrived_robots": 50,
+      "accepted_candidates": 790,
+      "shown_trajectory": "accepted selection"
+    },
+    "max_velocity_jump_with_boundary_mps": 2.4250104153683054
+  },
+  "smooth": {
+    "max_velocity_jump_mps": 0.2072095461754308,
+    "rms_velocity_change_rate": 0.9839840200712583,
+    "mean_squared_velocity_change_rate": 0.9682245517555945,
+    "summary": {
+      "optimizer": "svgd",
+      "status": "feasible",
+      "solving_seconds": 35.49795040799836,
+      "minimum_cp_bound": 22,
+      "minimum_degree": 31,
+      "maximum_components": 1,
+      "physical_overlap_pairs": 167,
+      "minimum_separation_m": 6.992251419402354e-05,
+      "goal_mean_error_m": 0.008143066547210174,
+      "queue_wait_robot_seconds": 1.2000000000000002,
+      "final_arrived_robots": 50,
+      "accepted_candidates": 64,
+      "shown_trajectory": "accepted selection"
+    },
+    "max_velocity_jump_with_boundary_mps": 0.4642519012387361
+  }
+}
