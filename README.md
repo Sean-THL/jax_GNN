@@ -59,6 +59,7 @@ run only the server command. Leave that terminal running, then open:
 - **V1:** http://localhost:8080/reports/demos/V1/playback.html
 - **V3:** http://localhost:8080/reports/demos/V3/playback.html
 - **V4:** http://localhost:8080/reports/demos/V4/playback.html
+- **V5:** http://localhost:8080/reports/demos/V5/playback.html
 
 Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
 control communication links, robot IDs, flight paths and expanded metrics.
@@ -78,6 +79,28 @@ https://sean-thl.github.io/jax_GNN/reports/demos/ . V4 will be at
 https://sean-thl.github.io/jax_GNN/reports/demos/V4/playback.html .
 These addresses require Pages to be enabled; pushing files alone does not
 activate hosting. Visitors need only a browser, not a terminal or GPU.
+
+## V5: spread toward four directions while preserving robustness
+
+[Open V5](reports/demos/V5/playback.html) ·
+[Watch the constrained animation](reports/demos/V5/svgd_v5.mp4) ·
+[Watch the unconstrained reference](reports/demos/V5/reference_v5.mp4).
+
+Fifty SI robots start as one compact group. Their soft goals pull east, north,
+west and south, about 6 m from the center. A negative terminal-variance cost
+rewards wider spread. CP, connectivity and a conservative **continuous-time
+r ≥ 10 certificate** limit how far they may separate. Robot-pair avoidance
+remains soft. A central group acts as a moving relay core; its positions are
+free, but its clique connectivity is required by this sufficient certificate.
+
+The strong-reward run grows the swarm diameter from **2.82 to 6.53 m** and
+its convex-hull area from **3.73 to 26.25 m²**. It stays connected, passes CP
+with minimum bound 10, and has no body overlaps in this trial. It does not reach
+the distant goals. The viewer's **REFERENCE** option ignores acceptance and
+splits into four disconnected groups; it is not an accepted planner result.
+The displayed expansion is the best found in the search, not a globally optimal
+spread proof. [Configuration](planning/examples/four_way_spread_v5.json) ·
+[Results and certificate details](reports/trials/12-03/four_way_spread_v5_w200/REPORT.md).
 
 ## The whole pipeline
 

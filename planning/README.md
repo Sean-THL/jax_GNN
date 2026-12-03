@@ -1,5 +1,50 @@
 # Experimental SVGD + conformal GATv2 planner
 
+## V5: four-direction dispersion with continuous robustness certification
+
+[Interactive V5](../reports/demos/V5/playback.html) includes a constrained SVGD
+trajectory and an explicitly unconstrained reference. Fifty compactly grouped
+SI robots are assigned soft goals in four cardinal directions. The reward is
+`-spread_weight * mean(norm(p_final - centroid_final)^2)` in addition to the
+existing goal, collision, effort, rate, soft-degree and learned GNN–CP terms.
+Default `spread_weight=0` keeps earlier scenarios' objectives unchanged; V5
+compares weights 5 and 200 at 32 particles, 8 updates and a 16 s horizon.
+
+Its final acceptance requires CP >= 10 at every sampled state, connected hard
+graphs, and a conservative graph certificate throughout each SI interval.
+Nineteen initial central robot IDs form a clique core (`2r-1` for r=10).
+Repeatedly attach nodes having at least r neighbors in the certified portion.
+If every node can be reached, the graph is r-robust. This is a sufficient
+construction, not an exact test of arbitrary graphs: failure is inconclusive.
+The growth rule follows [LeBlanc et al., HiCoNS 2012, Theorem 1 with s=1](https://cps-vo.org/sites/cps-vo.org/files/cpsvo_file_nodes/Consensus_of_Multi-Agent_Networks_in_the_Presence_of_Adversaries_Using_Only_Local_Information.pdf).
+
+For obstacle-free held-velocity SI motion, an edge within R at both ends stays
+within R for the full interval, by convexity of Euclidean distance. Applying
+the growth certificate to each pair of endpoint graphs' intersection therefore
+certifies r >= 10 continuously. This optional `robust_core` filter is restricted
+to obstacle-free SI; DI and occluded graphs are rejected for this certificate.
+It is disabled by default in previous scenarios. The core positions are not
+fixed; their mutual communication links must remain present. Goals and
+robot-pair avoidance remain soft, and CP predictions remain distinct from the
+separate deterministic certificate.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/four_way_spread_v5.json \
+  --output reports/trials/local/four_way_spread_v5
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/local/four_way_spread_v5 \
+  --results svgd reference --html-only
+```
+
+Serve the repository with `python3 -m http.server 8080 --bind 127.0.0.1`, then
+open `http://localhost:8080/reports/trials/local/four_way_spread_v5/playback.html`.
+Configure the four-way goals via `goal_distance`, proposal range via
+`maximum_extension`, and spreading reward via `planner.spread_weight` in
+[`examples/four_way_spread_v5.json`](examples/four_way_spread_v5.json).
+The search returns the lowest-cost passing candidate, not a proof of maximum
+possible spatial coverage. [Recorded performance](../reports/trials/12-03/four_way_spread_v5_w200/REPORT.md).
+
 ## Demonstration versions: V1, V2, V3 and V4
 
 **[V4 smooth](../reports/demos/V4_smooth/playback.html)** is a separate SI trial
