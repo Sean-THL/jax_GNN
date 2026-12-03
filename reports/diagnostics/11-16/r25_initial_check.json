@@ -1,0 +1,29 @@
+{
+  "checkpoint": "/home/robin/Seans_Project/DASC/GNN-Based_r-robustness_multi_robot/jax_GNN/checkpoints/full_run_xK0R3I/new_gatv2.msgpack",
+  "calibration_quantile": 0.0,
+  "coverage": 0.9,
+  "checks": [
+    {
+      "case": "existing_start",
+      "robots": 50,
+      "communication_radius_m": 3.0,
+      "edges": 1060,
+      "possible_edges": 1225,
+      "minimum_degree": 32,
+      "diameter_m": 4.488948822021484,
+      "cp_lower_prediction": 22,
+      "exact_r": null
+    },
+    {
+      "case": "known_complete_50_robot_graph",
+      "robots": 50,
+      "communication_radius_m": 3.0,
+      "edges": 1225,
+      "possible_edges": 1225,
+      "minimum_degree": 49,
+      "diameter_m": 2.7658631801605225,
+      "cp_lower_prediction": 22,
+      "exact_r": 25
+    }
+  ]
+}

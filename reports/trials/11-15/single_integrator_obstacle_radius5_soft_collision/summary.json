@@ -1,0 +1,108 @@
+[
+  {
+    "case": "r10_obstacle",
+    "target": 10,
+    "status": "feasible",
+    "accepted_candidates": 118,
+    "cp_passing_candidates": 576,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 31,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.08471024309547132,
+    "physical_overlap_pairs": 463,
+    "minimum_robot_separation_m": 0.000915403535037812,
+    "goal_mean_error_m": 0.011426684446632862,
+    "solving_seconds": 262.11831037699994,
+    "seed_seconds": 7.437371125000027,
+    "shown_trajectory": "accepted",
+    "failure_reasons": [
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 31,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": 5,
+    "route_sides": {
+      "two_sided": false,
+      "robots_routed_top": 0,
+      "robots_routed_bottom": 50,
+      "waypoint": 1,
+      "time_s": 0.05,
+      "top_count": 0,
+      "bottom_count": 0
+    }
+  },
+  {
+    "case": "r20_obstacle",
+    "target": 20,
+    "status": "feasible",
+    "accepted_candidates": 110,
+    "cp_passing_candidates": 119,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 31,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.0848764387879603,
+    "physical_overlap_pairs": 464,
+    "minimum_robot_separation_m": 0.00011817289764894443,
+    "goal_mean_error_m": 0.011534035205841064,
+    "solving_seconds": 235.63011885000014,
+    "seed_seconds": 7.1194788299999345,
+    "shown_trajectory": "accepted",
+    "failure_reasons": [
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 31,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": 5,
+    "route_sides": {
+      "two_sided": false,
+      "robots_routed_top": 0,
+      "robots_routed_bottom": 50,
+      "waypoint": 1,
+      "time_s": 0.05,
+      "top_count": 0,
+      "bottom_count": 0
+    }
+  },
+  {
+    "case": "r25_obstacle",
+    "target": 25,
+    "status": "no_feasible_trajectory",
+    "accepted_candidates": 0,
+    "cp_passing_candidates": 0,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 31,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.08503839448647915,
+    "physical_overlap_pairs": 464,
+    "minimum_robot_separation_m": 0.00023221569460456698,
+    "goal_mean_error_m": 0.011543988286790787,
+    "solving_seconds": 229.1015598769991,
+    "seed_seconds": 7.167867574999946,
+    "shown_trajectory": "rejected diagnostic",
+    "failure_reasons": [
+      "CP bound below target",
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 31,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": null,
+    "route_sides": {
+      "two_sided": false,
+      "robots_routed_top": 0,
+      "robots_routed_bottom": 50,
+      "waypoint": 1,
+      "time_s": 0.05,
+      "top_count": 0,
+      "bottom_count": 0
+    }
+  }
+]

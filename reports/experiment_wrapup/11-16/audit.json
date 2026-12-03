@@ -1,0 +1,24 @@
+{
+  "raw_method_records": 198,
+  "included_saved_results": 111,
+  "superseded_soft_results": 27,
+  "excluded_hard_filter_results": 60,
+  "exact_duplicate_artifacts": 0,
+  "diagnostic_candidates": 5,
+  "families": {
+    "saved planner comparisons": 23,
+    "DI 15-particle weight sweep": 18,
+    "DI particle/weight sweep": 9,
+    "DI target/team-size sweep": 18,
+    "SI waiting, smaller robots": 1,
+    "SI obstacle radius 5": 3,
+    "SI obstacle radius 3": 3,
+    "legacy waypoint trials": 24,
+    "motion/horizon visualizations": 12
+  },
+  "policy_evidence_counts": {
+    "historical metadata omits flag; pre-hard-filter artifact": 77,
+    "explicit soft selection": 34
+  },
+  "scope": "Saved robot-planning artifacts only; no new experiments; counts are not independent statistical trials."
+}

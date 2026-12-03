@@ -1,0 +1,23 @@
+[
+  {
+    "case": "r10_obstacle",
+    "rollout_max_error_m": 1.766085624410607e-05,
+    "maximum_control_norm_m_s": 3.0000001369757823,
+    "obstacle_clear": true,
+    "accepted": true
+  },
+  {
+    "case": "r20_obstacle",
+    "rollout_max_error_m": 1.7565488814597074e-05,
+    "maximum_control_norm_m_s": 3.0000001075460245,
+    "obstacle_clear": true,
+    "accepted": true
+  },
+  {
+    "case": "r25_obstacle",
+    "rollout_max_error_m": 2.0891427993774414e-05,
+    "maximum_control_norm_m_s": 3.0000000708971006,
+    "obstacle_clear": true,
+    "accepted": false
+  }
+]

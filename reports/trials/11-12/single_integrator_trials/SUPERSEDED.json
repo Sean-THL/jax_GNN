@@ -1,0 +1,8 @@
+{
+  "superseded": true,
+  "identified_utc": "2026-11-15T20:23:42.716944+00:00",
+  "issue": "Prior single-integrator base objective incorrectly used the double-integrator rollout while candidate simulation and CP gradients used the single integrator.",
+  "impact": "Previous single-integrator optimization outcomes and DI/SI performance comparisons are invalid as evidence for a consistent SI optimizer. Saved paths still satisfy SI rollout checks, which did not catch the cost mismatch.",
+  "correction": "control_objective now dispatches the rollout by dynamics; a regression checks its SI goal cost and analytic control gradient. Corrected baselines will accompany the 11-15 obstacle study.",
+  "double_integrator_results_affected": false
+}

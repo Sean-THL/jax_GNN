@@ -1,0 +1,81 @@
+[
+  {
+    "case": "r10_obstacle",
+    "target": 10,
+    "status": "feasible",
+    "accepted_candidates": 121,
+    "cp_passing_candidates": 539,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 30,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.09963471605932978,
+    "physical_overlap_pairs": 427,
+    "minimum_robot_separation_m": 1.0953182937549892e-06,
+    "goal_mean_error_m": 0.0020037994254380465,
+    "solving_seconds": 301.5234239000001,
+    "seed_seconds": 4.340259543999309,
+    "shown_trajectory": "accepted",
+    "failure_reasons": [
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 30,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": 0
+  },
+  {
+    "case": "r20_obstacle",
+    "target": 20,
+    "status": "feasible",
+    "accepted_candidates": 128,
+    "cp_passing_candidates": 434,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 30,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.06023315443242011,
+    "physical_overlap_pairs": 423,
+    "minimum_robot_separation_m": 0.00043006145896556914,
+    "goal_mean_error_m": 0.04013407230377197,
+    "solving_seconds": 295.6010375999995,
+    "seed_seconds": 4.251498786000411,
+    "shown_trajectory": "accepted",
+    "failure_reasons": [
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 30,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": 1
+  },
+  {
+    "case": "r25_obstacle",
+    "target": 25,
+    "status": "no_feasible_trajectory",
+    "accepted_candidates": 0,
+    "cp_passing_candidates": 0,
+    "initial_cp_bound": 22,
+    "minimum_cp_bound": 22,
+    "radius_only_minimum_cp": 22,
+    "minimum_degree": 30,
+    "maximum_components": 1,
+    "minimum_obstacle_clearance_m": 0.06254376672254808,
+    "physical_overlap_pairs": 421,
+    "minimum_robot_separation_m": 0.0005296652975617166,
+    "goal_mean_error_m": 0.04189689687051033,
+    "solving_seconds": 278.6922271929998,
+    "seed_seconds": 4.210903409000821,
+    "shown_trajectory": "rejected diagnostic",
+    "failure_reasons": [
+      "CP bound below target",
+      "robot collision/separation violation (soft cost only)"
+    ],
+    "radius_only_minimum_degree": 30,
+    "radius_only_maximum_components": 1,
+    "maximum_blocked_links": 0,
+    "selected_population": null
+  }
+]

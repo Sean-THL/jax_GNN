@@ -1,0 +1,44 @@
+[
+  {
+    "case": "r10_baseline",
+    "rollout_max_error_m": 7.250046074247507e-05,
+    "maximum_control_norm_m_s": 1.707992171377469,
+    "obstacle_clear": true,
+    "accepted": false
+  },
+  {
+    "case": "r10_obstacle",
+    "rollout_max_error_m": 1.9335746763715633e-05,
+    "maximum_control_norm_m_s": 2.9999999560232427,
+    "obstacle_clear": true,
+    "accepted": false
+  },
+  {
+    "case": "r20_baseline",
+    "rollout_max_error_m": 1.798272132802481e-05,
+    "maximum_control_norm_m_s": 1.756522020113471,
+    "obstacle_clear": true,
+    "accepted": false
+  },
+  {
+    "case": "r20_obstacle",
+    "rollout_max_error_m": 1.8894672393798828e-05,
+    "maximum_control_norm_m_s": 3.0000000429078666,
+    "obstacle_clear": true,
+    "accepted": false
+  },
+  {
+    "case": "r25_baseline",
+    "rollout_max_error_m": 1.711249351288302e-05,
+    "maximum_control_norm_m_s": 1.8235901948458102,
+    "obstacle_clear": true,
+    "accepted": false
+  },
+  {
+    "case": "r25_obstacle",
+    "rollout_max_error_m": 2.7817487715964262e-05,
+    "maximum_control_norm_m_s": 3.0000002203471787,
+    "obstacle_clear": true,
+    "accepted": false
+  }
+]

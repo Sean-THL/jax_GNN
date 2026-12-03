@@ -1,3 +1,5 @@
+> **SUPERSEDED:** These SI optimization results used the wrong dynamics in the base objective. See `SUPERSEDED.json`. They must not be used for a valid SI performance comparison. Corrected baselines are part of the 11/15 obstacle study.
+
 # Single-integrator collision-weight trials — 11/12
 
 Three setups: 50 robots with required r = 21 or 20, and 25 robots with required r = 10. Each uses 50 and 100 particles. The 50-robot coordinates and assigned goals are copied from the saved 11/09 run. The 25-robot case uses its first 25 robot/goal pairs, without resampling. Targets are passed directly as integers to the tuning tool; they are not rounded through r = 2F + 1. The scenario loader’s default F-based behavior remains unchanged.

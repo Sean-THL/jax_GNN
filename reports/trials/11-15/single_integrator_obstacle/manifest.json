@@ -1,0 +1,119 @@
+{
+  "complete": true,
+  "completed_utc": "2026-11-15T21:12:13.198564+00:00",
+  "command": "JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials",
+  "gpu": "name, driver_version, memory.total [MiB]\nNVIDIA GeForce RTX 4060 Laptop GPU, 580.178.04, 8188 MiB\n",
+  "targets": [
+    10,
+    20,
+    25
+  ],
+  "robots": 50,
+  "particles": 100,
+  "iterations": 5,
+  "steps": 320,
+  "collision_weight": 1000.0,
+  "circle_radius_m": 3.0,
+  "communication_radius_m": 3.0,
+  "sampling_time_s": 0.05,
+  "cases": [
+    "r10_baseline.json",
+    "r10_obstacle.json",
+    "r20_baseline.json",
+    "r20_obstacle.json",
+    "r25_baseline.json",
+    "r25_obstacle.json"
+  ],
+  "total_evaluated_candidates": 3600,
+  "accepted_candidates": 0,
+  "total_solving_seconds": 1805.077077597,
+  "unit_tests_passed": 85,
+  "videos": [
+    {
+      "file": "r10_baseline.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    },
+    {
+      "file": "r10_obstacle.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    },
+    {
+      "file": "r20_baseline.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    },
+    {
+      "file": "r20_obstacle.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    },
+    {
+      "file": "r25_baseline.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    },
+    {
+      "file": "r25_obstacle.mp4",
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "format": {
+        "duration": "16.067000"
+      }
+    }
+  ],
+  "trajectory_validation": "validation.json",
+  "report": "REPORT.md"
+}

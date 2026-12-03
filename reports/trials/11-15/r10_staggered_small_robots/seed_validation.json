@@ -1,0 +1,35 @@
+{
+  "all_clear": true,
+  "maximum_speed": 3.0,
+  "maximum_goal_error": 0.00013355037663131952,
+  "waiting_candidates": 80,
+  "examples": [
+    {
+      "robot_wait_seconds": 35.0,
+      "intermediate_wait_seconds": 13.0,
+      "obstacle_wait_seconds": 13.0,
+      "robots_with_wait": 50,
+      "maximum_simultaneous_waiting": 40,
+      "speed_threshold_m_s": 0.05,
+      "qualifies": true
+    },
+    {
+      "robot_wait_seconds": 34.0,
+      "intermediate_wait_seconds": 29.0,
+      "obstacle_wait_seconds": 29.0,
+      "robots_with_wait": 40,
+      "maximum_simultaneous_waiting": 40,
+      "speed_threshold_m_s": 0.05,
+      "qualifies": true
+    },
+    {
+      "robot_wait_seconds": 34.0,
+      "intermediate_wait_seconds": 3.5,
+      "obstacle_wait_seconds": 3.5,
+      "robots_with_wait": 50,
+      "maximum_simultaneous_waiting": 40,
+      "speed_threshold_m_s": 0.05,
+      "qualifies": true
+    }
+  ]
+}

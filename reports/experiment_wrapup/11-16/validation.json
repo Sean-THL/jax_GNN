@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "retained_soft_results": 111,
+  "excluded_hard_results": 60,
+  "superseded_soft_results": 27,
+  "local_links_checked": 173,
+  "raw_records_accounted_for": true,
+  "current_waiting_metrics_verified": true,
+  "hard_communication_records_retained": true,
+  "no_new_simulations": true
+}
