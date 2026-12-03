@@ -1,0 +1,191 @@
+{
+  "version": "V2",
+  "revision": "bordered-through-field",
+  "source": "reports/trials/12-02/scattered_obstacles_v2_through/svgd.json",
+  "source_sha256": "66fa6e3fb2065e2ecaff0d6279491995efa02b73928716b0407c75a01ba316c5",
+  "summary": {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 490.61420296999734,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 42,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 147,
+    "minimum_separation_m": 0.002424993304981325,
+    "goal_mean_error_m": 0.03482020865120408,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 1100,
+    "shown_trajectory": "accepted selection",
+    "all_robots_through_field": true
+  },
+  "field_traversal": {
+    "all_robots_through_field": true,
+    "robots": 50,
+    "robots_started_left": 50,
+    "robots_exited_right": 50,
+    "gates": [
+      {
+        "x_m": -7.8,
+        "allowed_y_m": [
+          -2.85,
+          2.85
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -1.2189239389331126,
+          1.6407874673776623
+        ]
+      },
+      {
+        "x_m": 7.8,
+        "allowed_y_m": [
+          -2.85,
+          2.85
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -1.2434865608828116,
+          1.3199890249479278
+        ]
+      },
+      {
+        "x_m": 2.626116846417089,
+        "allowed_y_m": [
+          -2.85,
+          1.1938285193472264
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -0.7737135702284557,
+          0.8284085042124241
+        ]
+      },
+      {
+        "x_m": 0.8798873081970395,
+        "allowed_y_m": [
+          -1.9196901844409457,
+          2.85
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -0.960944079214006,
+          1.425437608832509
+        ]
+      },
+      {
+        "x_m": -1.1982481735670971,
+        "allowed_y_m": [
+          -2.85,
+          1.556961678565575
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -0.4974734593788016,
+          1.1944974814321778
+        ]
+      },
+      {
+        "x_m": -6.109285463886586,
+        "allowed_y_m": [
+          -2.044702090021671,
+          2.85
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -1.0740170425591182,
+          1.6390245533824404
+        ]
+      },
+      {
+        "x_m": -4.450405085271445,
+        "allowed_y_m": [
+          -2.85,
+          1.721537489770388
+        ],
+        "robots_crossed": 50,
+        "outer_passage_violations": 0,
+        "observed_y_m": [
+          -0.5289077263928653,
+          1.3533032859982617
+        ]
+      }
+    ]
+  },
+  "obstacle_check": {
+    "clear": true,
+    "wall_violations": 0,
+    "minimum_body_clearance_m": 0.32296389229041267,
+    "violating_robot_intervals": 0,
+    "required_margin_m": 0.05
+  },
+  "soft_goal": true,
+  "soft_robot_collision": true,
+  "tests_passed": 106,
+  "browser_audit": {
+    "checks": [
+      {
+        "name": "seven pillar meshes",
+        "pass": true
+      },
+      {
+        "name": "two border obstacle meshes",
+        "pass": true
+      },
+      {
+        "name": "all 50 persistent paths",
+        "pass": true
+      },
+      {
+        "name": "50 path colours",
+        "pass": true
+      },
+      {
+        "name": "history starts at launch",
+        "pass": true
+      },
+      {
+        "name": "rewind hides future paths",
+        "pass": true
+      },
+      {
+        "name": "all saved waypoints retained",
+        "pass": true
+      },
+      {
+        "name": "all robots arrive",
+        "pass": true
+      },
+      {
+        "name": "verified through-field result shown",
+        "pass": true
+      },
+      {
+        "name": "path toggle",
+        "pass": true
+      },
+      {
+        "name": "no runtime errors",
+        "pass": true
+      }
+    ],
+    "errors": []
+  },
+  "video": {
+    "file": "svgd_v2_through.mp4",
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 1080,
+    "r_frame_rate": "30/1",
+    "duration": "16.033333",
+    "nb_frames": "481"
+  },
+  "html_sha256": "c415d56fc3facc73d53f5d3cd2148ea3a518fdbc27c5f5f9365a1cabc748a5c8",
+  "previous_revision": "reports/demos/V2_detour_archive"
+}

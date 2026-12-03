@@ -1,0 +1,27 @@
+{
+  "version": "V1",
+  "description": "Approved light-theme corridor demonstration; frozen snapshot",
+  "original": "reports/demos/12-02/light_corridor",
+  "files": [
+    {
+      "file": "playback.html",
+      "sha256": "212dc37c5461520ad66f3560dcc903930134621ae31a533648b4b1e637331b8d"
+    },
+    {
+      "file": "svgd_light.mp4",
+      "sha256": "53407c2401ae774d043218001c5d462008acb5438a9dafabddb188f341633a92"
+    },
+    {
+      "file": "mppi_light.mp4",
+      "sha256": "16c42670d1d95263d28fae95f87cc9a3b017491c3b1205443e02cc2092dd6e73"
+    },
+    {
+      "file": "presentation_manifest.json",
+      "sha256": "d360f0eeb70acea608163d6e4ee7be25906905b397c83f853804dbc4508bfade"
+    },
+    {
+      "file": "svgd_poster.png",
+      "sha256": "fee2c972b43b7a993f6169fd9ad1befec5b218b4d78f1adbe498bed9313cd44d"
+    }
+  ]
+}
