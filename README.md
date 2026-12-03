@@ -1,396 +1,333 @@
-# Graph Robustness Classifier
+# GNN–CP Multi-Robot Trajectory Planning
 
-This project trains JAX/Flax graph attention networks to classify a graph's
-`robustness` value. It preserves Joon's original GAT workflow and adds GATv2,
-compact graph batching, independent evaluation data, consistent checkpointing,
-and optional conformal uncertainty estimates.
+Plan multi-robot motion while encouraging communication robustness. A trained
+GNN estimates graph robustness, conformal prediction (CP) supplies a calibrated
+lower-bound rule, and SVGD or MPPI searches candidate control sequences. A final
+hard-graph filter selects the lowest-cost candidate that passes the checks.
 
-The supplied labels are precomputed integer classes from 0 through 25. This
-repository trains and evaluates classifiers; it does not calculate
-r-robustness labels from first principles.
+## Watch the demonstrations
 
-## Quick start
+Click a preview to open the MP4 video.
+
+| V1 · Single narrow corridor | V3 · Two-layer narrow corridor |
+| --- | --- |
+| [![V1 corridor video](reports/demos/V1/svgd_poster.png)](https://raw.githubusercontent.com/Sean-THL/jax_GNN/cleanup-repository-layout/reports/demos/V1/svgd_light.mp4) | [![V3 two-layer corridor video](reports/demos/V3/poster.png)](https://raw.githubusercontent.com/Sean-THL/jax_GNN/cleanup-repository-layout/reports/demos/V3/svgd_v3.mp4) |
+| [Video](reports/demos/V1/svgd_light.mp4) · [Playback file](reports/demos/V1/playback.html) | [Video](reports/demos/V3/svgd_v3.mp4) · [Playback file](reports/demos/V3/playback.html) |
+
+Both show **50 single-integrator robots**, required robustness **r = 10**,
+communication radius **R = 3 m**, and a **16 s horizon** (320 steps × 0.05 s).
+V3 has two 0.80 m openings at x = −2 m and +2 m. These are 3D views of planar
+motion. Goals and robot-pair avoidance are soft costs; overlaps can occur.
+The [demo library](reports/demos/index.html) also contains V2's pillar field.
+
+### Start the demo website
+
+From a checkout of this branch:
 
 ```bash
-python -m gnn                         # command overview
-python -m gnn test --model gatv2      # evaluate the maintained GATv2 model
-python -m planning --help             # planner options
+git clone --branch cleanup-repository-layout https://github.com/Sean-THL/jax_GNN.git
+cd jax_GNN
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-See [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) for the boundary
-between maintained code, historical baselines, data, and generated artifacts.
+If the repository is already on your machine, enter its `jax_GNN` directory and
+run only the server command. Leave that terminal running, then open:
 
-## Drone dynamics and spatial scale
+- **Library:** http://localhost:8080/reports/demos/
+- **V1:** http://localhost:8080/reports/demos/V1/playback.html
+- **V3:** http://localhost:8080/reports/demos/V3/playback.html
 
-The default planner demo now uses a planar double integrator: position and
-velocity are rolled forward from bounded acceleration inputs. Sampling time
-is 0.05 s, the hard acceleration-norm bound is 1 m/s², and communication radius
-is 3 m. Robot body radius is 0.2 m, with a soft center-separation target
-of 0.45 m (0.05 m between surfaces). Input bounds are separate from the soft speed cost.
+Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
+control communication links, robot IDs, flight paths and expanded metrics.
+Stop the server with `Ctrl+C`. Saved playback needs no GPU or model checkpoint;
+the browser needs internet access to load Three.js. GitHub's file view displays
+HTML source; use the local server to run the interactive page.
 
-Three scenarios provide 10 m, 25 m, and 50 m start-to-goal transfers, with
-10 s, 20 s, and 32 s horizons. `python -m planning` takes its default horizon
-from the scenario. Historical direct-waypoint experiments are preserved in
-`planning/examples/legacy_waypoint_scenario.json`. See the
-[planning README](planning/README.md#double-integrator-dynamics-and-larger-scenarios)
-for equations, run commands, and current constraint limitations.
+## The whole pipeline
 
-## Planner comparison
+There are two stages: **train and calibrate once**, then **search trajectories
+with the frozen model**. Planning does not retrain the GNN.
 
-The planner defaults to `gnn_cp_autodiff`, smooth connectivity, and soft goal
-arrival (`fixed_goal=false`). Its full cost includes goal, motion, collision,
-speed, smooth degree, terminal velocity, input effort, and the continuous GNN
-robustness surrogate. Four methods are available:
+```mermaid
+flowchart TD
+    subgraph Offline[Offline: learn graph robustness]
+        A[Externally generated graphs with precomputed r labels] --> B[Prepare degree features and graph edges]
+        B --> C[Train / validation split]
+        C --> D[Train GATv2 classifier and save best validation checkpoint]
+        D --> E[Evaluate on independent test graphs]
+        D --> F[Predict on separate calibration graphs]
+        G[Calibration labels] --> F
+        F --> Q[Fit one-sided CP correction q]
+    end
+    subgraph Online[Online: one-shot trajectory planning]
+        H[Scenario: starts, goals, obstacles, dynamics and required r] --> I[Sample joint control sequences: particles]
+        I --> J[Project input bounds and roll out SI or DI dynamics]
+        J --> K[Build smooth graphs at future waypoints]
+        D --> K
+        Q --> K
+        K --> L[Evaluate motion costs and smooth GNN-CP penalty]
+        L --> M[Update particles using SVGD or MPPI]
+        M --> J
+        J --> N[Build hard graphs and predict CP lower bounds]
+        D --> N
+        Q --> N
+        N --> O[Reject candidates failing CP or enabled geometry checks]
+        O --> P[Archive passing candidates and their costs]
+        P --> R[After search: choose cheapest passing candidate]
+        R --> S[Trajectory and metrics, or no feasible trajectory]
+        S --> T[Recorded 2D / 3D playback]
+    end
+```
 
-| Result key | Method |
+The acceptance checks run on each evaluated population, including the initial
+one. The planner retains the cheapest passing candidate across the search.
+Thus, the final selection applies the robustness requirement **before** choosing
+the cheapest result. The current experiments are one-shot plans, not receding-horizon MPC.
+
+### 1. Graph data, training and calibration
+
+The training input is a collection of labeled graphs. Each record supplies
+`degree`, directed `edge_index`, and integer `robustness` in **0–25**. The
+repository loads existing labels; it does not generate the original graph
+samples or compute their exact r-robustness labels from first principles.
+
+Each robot/node has two features: **degree and a constant 1**. Binary training
+graphs use unit edge weights. The maintained GATv2 model has three attention
+layers, graph mean pooling and an MLP producing probabilities for 26 robustness
+classes. Training uses Adam and classification cross-entropy, shuffles batches,
+and saves the checkpoint with the best validation loss.
+
+| Data | Role |
 | --- | --- |
-| `simple` | Goal, motion, collision, and speed costs, followed by CP acceptance |
-| `soft_degree` | Smooth degree-shortfall guidance, followed by CP acceptance |
-| `gnn_cp_spsa` | The same guidance plus a learned CP-bound penalty with an SPSA gradient; previously `gnn_cp` |
-| `gnn_cp_autodiff` | Smooth graph and GNN expected-class surrogate with direct position gradients, followed by CP acceptance |
+| `training_data.json` | 90% training / 10% validation by default; supplied separately |
+| `testing_data.json` | Independent classifier evaluation |
+| `calib_data.json` | Separate labeled graphs for CP calibration |
 
-`soft_degree` uses `degree_weight` for the smooth penalty and sets `cp_weight`
-to zero. It computes hard-graph CP bounds for acceptance, rather than using
-those bounds to guide movement. `gnn_cp_spsa` also uses `cp_weight` to guide
-movement through SPSA. All methods select the cheapest candidate whose CP
-bound meets the target at every future waypoint, or return no feasible trajectory.
-Goal arrival and robot-to-robot collision avoidance are soft costs.
-The robot-pair collision filter is disabled by default (`collision_filter=false`).
-The obstacle study retains hard obstacle clearance and graph sanity checks. The first three retain their existing behavior. The fourth adds a continuous
-GNN surrogate; it does not differentiate the discrete CP lower bound itself.
-See [planning/README.md](planning/README.md) for the pipeline and run commands.
-Existing result files keep their historical method names. Some use the temporary
-name `cp_penalty` for what is now called `soft_degree`.
+For the one-sided CP method, let `pred` be the GNN's highest-probability class.
+Calibration scores are `pred − true_r`. A finite-sample quantile gives correction
+`q`, and the deployed hard-graph lower bound is:
 
-## Single-integrator obstacle experiment
+$$
+L_{CP}(G)=\operatorname{clip}\!\left(\left\lceil
+\operatorname{argmax}_c P_\theta(c\mid G)-q
+\right\rceil,0,25\right).
+$$
 
-The [updated soft-collision study](reports/trials/11-15/single_integrator_obstacle_soft_collision/REPORT.md)
-compares required robustness 10, 20 and 25 with a 3 m circular obstacle that
-blocks motion and communication. It uses 50 robots, 100 particles, collision
-weight 1000 and soft goals. See the [run commands](planning/README.md#single-integrator-circle-obstacle-study-1115).
-New obstacle runs use collision avoidance only as a soft cost (weight 1000),
-with results saved separately under `single_integrator_obstacle_soft_collision`.
-The [previous hard-filter experiment](reports/trials/11-15/single_integrator_obstacle/REPORT.md) is preserved separately.
-Earlier 11/12 single-integrator optimization results are superseded because
-their base objective used the wrong rollout; this study uses the corrected SI
-cost and corrected no-obstacle baselines.
+The usual target is 90% **marginal graph-level coverage**, under exchangeability
+of calibration and future graphs. This is not a deterministic guarantee for a
+trajectory selected by optimization. Occluded obstacle graphs and larger robot
+counts can differ from calibration data; current obstacle-demo CP predictions
+are unvalidated for that distribution. Robustness is checked at sampled states,
+not continuously between them. Exact r is only evaluated for small teams in the
+experiment runner (at most 10 robots).
 
-## Code layout
+### 2. Sample candidate controls and apply dynamics
 
-| Folder | Purpose |
+A **particle is one joint control sequence for every robot**, not one robot.
+With P particles, T intervals and N robots, controls have shape `P × T × N × 2`.
+Each sequence rolls out into a candidate joint trajectory.
+
+- Generic SI/DI initialization starts from goal-directed controls and adds seeded
+  noise, then projects controls to the input bounds.
+- Obstacle and corridor studies use geometry-aware route proposals with varied
+  lanes/timing. Normal-flow demos impose no waiting schedule. Proposal endpoints
+  can reach the goals initially, but optimization is free to change them.
+
+| Dynamics | Meaning of u | Discrete update | Hard input bound |
+| --- | --- | --- | --- |
+| Single integrator (SI) | Velocity, m/s | `p[k+1] = p[k] + dt*u[k]` | `norm(u) <= maximum_speed` |
+| Double integrator (DI) | Acceleration, m/s² | `p[k+1] = p[k] + dt*v[k] + 0.5*dt²*u[k]`; `v[k+1] = v[k] + dt*u[k]` | `norm(u) <= maximum_acceleration` |
+
+The horizon duration is `steps × sampling_time`. Optimizer iterations refine
+that complete horizon; they are separate from simulated time steps. For DI,
+speed is a soft cost. For SI, the bounded control is the velocity itself.
+See [dynamics.py](planning/dynamics.py).
+
+### 3. Evaluate the cost
+
+For each candidate, the shared SI/DI engine evaluates:
+
+$$
+J=J_{goal}+J_{path}+J_{collision}+J_{speed}+J_{degree}
+ +J_{obstacle}+J_{terminal\ velocity}+J_{control}+J_{GNN\text{-}CP}.
+$$
+
+Each term includes its configured weight. Position, velocity and input terms
+use means over their relevant coordinates, robots or intervals; pair penalties
+exclude self-pairs. Raising a weight increases that term's influence, rather
+than making it a hard constraint.
+
+| Term | What it encourages | V3 weight / setting |
+| --- | --- | --- |
+| Goal | Small squared terminal position error | `goal_weight: 10` |
+| Path | Small squared position changes between waypoints | `path_weight: 0.05` |
+| Robot collision | Penalize squared shortfall below the pair separation target | `collision_weight: 1000`; target 0.25 m |
+| Speed | Penalize squared excess above maximum speed | `speed_weight: 10`; maximum 3 m/s |
+| Soft degree | Penalize smooth weighted degree below required r | `degree_weight: 2`; r = 10 |
+| Obstacles | Penalize insufficient clearance from pillars, walls and boundaries | `obstacle_weight: 1000`; margin 0.05 m |
+| Terminal velocity | Small squared final velocity error | `terminal_velocity_weight: 2`; target zero |
+| Control effort | Small squared control inputs | `control_weight: 0.01` |
+| GNN–CP guidance | Penalize the worst predicted robustness shortfall | `cp_weight: 5` |
+
+**Smooth graphs guide movement.** Off-diagonal communication weights vary with
+robot separation and vanish outside R. Their row sums give soft degree. With
+communication blocking enabled, a smooth visibility factor also accounts for
+obstacles. Soft degree is a local connection-strength heuristic; it is not the
+GNN's graph-level robustness prediction.
+
+For the default learned guidance, the frozen GNN processes each smooth graph.
+The continuous estimate uses its expected class, minus the calibration correction:
+
+$$
+\widetilde L_t=\sum_{c=0}^{25}c\,P_\theta(c\mid G_t^{smooth})-q,
+\qquad
+J_{GNN\text{-}CP}=w_{CP}\left[\max\left(r_{required}
+-\min_{t=1,\ldots,T}\widetilde L_t,0\right)\right]^2.
+$$
+
+This expected-class value is a differentiable **surrogate**, not the discrete
+CP lower bound. It helps search find candidates likely to pass the hard filter.
+Implementation: [base costs](planning/svgd_cp_planner.py),
+[control objective](planning/control_integrator_planner.py),
+[smooth connectivity](planning/connectivity.py).
+
+### 4. Improve particles with SVGD or MPPI
+
+| Optimizer | How it chooses the next controls |
 | --- | --- |
-| `gnn/` | Current integrated dataset, batching, training, inference, and GAT/GATv2 models |
-| `conformal/` | CP scores, prediction sets, and lower bounds |
-| `planning/` | SVGD prototype, [runnable demo](planning/README.md), visualization, and example scenario |
-| `legacy/` | Historical padded pipeline, fixed original baseline, and prefetch-era variant |
-| `scripts/` | Reproducible multi-model experiment scripts |
-| `reports/` | Saved reports and representative experiment output |
-| `tests/` | Unit and integration checks |
+| SVGD baseline | Differentiate cost through the frozen GNN, smooth graph and dynamics; combine downhill movement with kernel repulsion between particles. |
+| MPPI-style search | Score sampled controls, give lower-cost candidates higher softmax weights, and sample around their weighted mean; retain an elite candidate. No movement gradients are required. |
 
-There are two maintained command surfaces: `python -m gnn` for classifiers and
-`python -m planning` for the planner. Historical implementations are available
-under `legacy/`; they no longer create duplicate modules in the repository root.
-Data remain at the root because the existing datasets and checkpoint metadata
-refer to those locations. Generated model checkpoints live under the ignored
-`checkpoints/` directory.
+Both use the same learned guidance, dynamics and acceptance checks in the shared
+engine. Rollouts and GNN evaluation use JAX/CUDA when enabled. Both also have
+NumPy/CPU particle-update components. MPPI here is a one-shot MPPI-style optimizer,
+not an implemented receding-horizon controller.
 
-## Highlights
+The separate `python -m planning` comparison runner uses SVGD to compare four
+**cost methods**: `simple`, `soft_degree`, `gnn_cp_spsa`, and `gnn_cp_autodiff`.
+These names are cost/guidance choices, separate from the SVGD/MPPI optimizer
+choice. SPSA estimates movement gradients by perturbing trajectories and
+rescoring discrete hard-graph CP penalties; autodiff uses the smooth surrogate.
+See the [method comparison](planning/README.md#use-the-planner-as-a-python-module).
 
-- Four supported model configurations: historical and integrated pipelines,
-  each with GAT or GATv2 convolution layers.
-- Reproducible train/validation splitting with a configurable seed.
-- Best-validation checkpointing for the integrated pipelines.
-- Independent test-set evaluation for the integrated pipelines.
-- Optional conformal prediction sets and one-sided robustness lower bounds.
-- Optional equation-(7) smooth communication weights in the experimental
-  planner; hard binary connectivity remains the default.
-- JIT-friendly compact batching with disconnected padding and reusable edge
-  buckets.
+### 5. Apply the final acceptance filter, then select
 
-## Pipeline comparison
+Every candidate is checked with **hard binary graphs**, using the communication
+radius and hard line-of-sight blocking when enabled. The scorer computes a CP
+lower bound for the fixed start and every future waypoint. A candidate must meet:
 
-| Pipeline | Convolution | Graph representation | Data split | Training behavior | Saved checkpoint | Evaluation set |
-| --- | --- | --- | --- | --- | --- | --- |
-| Historical GAT | `GATConv` | 50 nodes and 2,500 edge slots per graph, including placeholders | 80/20 split of `testing_data.json` | Fixed order, one-hot cross-entropy, up to 500 epochs | Final model and optimizer | The 20 graphs also used for early stopping |
-| Historical GATv2 | `GATv2Conv` | 50 nodes and 2,500 edge slots per graph, including placeholders | 80/20 split of `testing_data.json` | Fixed order, one-hot cross-entropy, up to 500 epochs | Final model and optimizer | The 20 graphs also used for early stopping |
-| Integrated GAT | `GATConv` | Actual nodes and edges with disconnected batch padding | 90/10 split of `training_data.json` | Shuffled batches, integer cross-entropy, up to 100 epochs | Best validation model | All graphs in the independent `testing_data.json` |
-| Integrated GATv2 | `GATv2Conv` | Actual nodes and edges with disconnected batch padding | 90/10 split of `training_data.json` | Shuffled batches, integer cross-entropy, up to 100 epochs | Best validation model | All graphs in the independent `testing_data.json` |
+$$
+\min_{t=0,\ldots,T}L_{CP}(G_t^{hard})\ge r_{required}.
+$$
 
-The historical evaluation metrics are validation results because the same 20
-graphs control early stopping. They should not be compared directly with the
-integrated pipelines' independent test metrics.
+The SI obstacle demos additionally require continuous held-velocity obstacle
+clearance and workspace containment. When communication blocking is enabled,
+they reject hard graphs that are disconnected or have minimum degree below r;
+these graph checks are necessary conditions, not sufficient proofs of r-robustness.
 
-Joon's original `main` pipeline introduced actual-graph processing with
-`GATConv` and a fixed 70/10/20 split of the 100-graph dataset. The integrated
-pipeline retains that actual-node and actual-edge representation, adds GATv2,
-uses the larger `training_data.json` for training and validation, and reserves
-all of `testing_data.json` for independent evaluation.
+**Robot-pair avoidance and goal arrival remain soft.** The pair-collision filter
+is disabled in V1/V3 (`collision_filter=false`), and terminal goals are free
+(`fixed_goal=false`). Passing the filter does not imply collision-free motion
+or successful goal arrival; the reports show those separately.
 
-## Model architecture
+The planner returns the **lowest-cost passing candidate seen during search**.
+If none passes, it returns **no feasible trajectory**. Any rejected diagnostic
+shown for a failed run is labeled and is not an accepted plan. Changing
+`cp_weight` affects guidance; it does not turn off the final CP filter.
 
-All four configurations use the same high-level classifier design so that the
-representation and attention layer can be compared fairly:
+## Train or run your own experiment
 
-- two node features: node degree and a constant value of 1;
-- one edge feature: binary 1 on graph edges by default, or equation-(7)
-  connectivity weights in the planner's smooth mode;
-- three graph attention layers with four attention heads;
-- 100 hidden features and layer normalization after each attention layer;
-- global mean pooling; and
-- a three-layer multilayer perceptron with 26 output classes.
+### Install
 
-The integrated representation operates on each graph's real nodes and directed
-edges. Extra batch edges connect only to a dummy node, and extra nodes are
-excluded from graph pooling. This keeps padding from affecting attention or
-predictions while allowing JAX to reuse compiled functions.
-
-## Setup
-
-Use Python 3.12 and run the following commands from the repository root:
+Use Python 3.12, from the repository root:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-unset PYTHONPATH  # useful when a ROS environment is active
 python -m pip install -r requirements.txt
 ```
 
-The requirements install CPU JAX 0.8.0. NVIDIA GPU users should install the
-matching CUDA-enabled JAX package by following the
-[JAX installation guide](https://docs.jax.dev/en/latest/installation.html).
+The requirements pin CPU JAX. For CUDA, install the compatible CUDA-enabled JAX
+package for your machine; the [JAX installation guide](https://docs.jax.dev/en/latest/installation.html)
+covers the supported environments. Set `JAX_PLATFORMS=cuda` for the commands below.
 
-## Data
+### Train, test and calibrate GATv2
 
-| File | Purpose | Tracked by Git |
-| --- | --- | --- |
-| `training_data.json` | Training and validation for the integrated pipelines | No; place it in the repository root |
-| `testing_data.json` | Independent evaluation for the integrated pipelines and the source of the historical 80/20 split | Yes |
-| `calib_data.json` | Optional conformal calibration | Yes |
-
-The tracked test file contains 100 graphs with 9–47 actual nodes. The larger
-training file is ignored by Git because of its size and must be supplied
-separately before an integrated training run.
-
-Each record must provide `degree`, `edge_index`, and `robustness`. Robustness
-labels must be integers in `[0, 25]`; values within 0.001 of an integer are
-rounded during loading. Input JSON files are never modified.
-
-## Train and evaluate
-
-### Integrated pipelines
-
-Train and test the compact GAT pipeline:
+Supply `training_data.json` in the root before training. It is not tracked in Git.
+Test and calibration files are included.
 
 ```bash
-python -m gnn train --model gat
-python -m gnn test --model gat
+JAX_PLATFORMS=cuda .venv/bin/python -m gnn train --model gatv2 \
+  --train-data training_data.json --checkpoint checkpoints/new_gatv2.msgpack
+JAX_PLATFORMS=cuda .venv/bin/python -m gnn test --model gatv2 \
+  --checkpoint checkpoints/new_gatv2.msgpack \
+  --calibration-data calib_data.json --conformal-coverage 0.9
 ```
 
-Train and test the compact GATv2 pipeline:
+Calibration is recomputed by the planner scorer from the selected frozen
+checkpoint and calibration file. The checkpoint and its companion JSON metadata
+must both exist. Demo scenario files refer to a local training-run checkpoint;
+replace their `checkpoint` field with your own path before planning. Models are
+ignored by Git and are not required to view saved demos.
+
+### Run V3, then open the website
+
+In [two_layer_corridor_v3.json](planning/examples/two_layer_corridor_v3.json),
+set `checkpoint` and `calibration` to your files. Configure robot count,
+particles, iterations, steps, dt and required robustness under `experiment`.
+`planner` holds the cost weights and physical bounds; `passage_centers` holds
+the two wall-layer x coordinates. `experiment.corridor_width` is the opening width.
 
 ```bash
-python -m gnn train --model gatv2
-python -m gnn test --model gatv2
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/two_layer_corridor_v3.json \
+  --optimizers svgd mppi --output reports/trials/local/v3_comparison
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/local/v3_comparison --html-only
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-The default integrated configuration uses batch size 10, learning rate 0.005,
-seed 42, a 90/10 train/validation split, a 100-epoch limit, and early stopping
-patience of 15 epochs. It writes the best models to
-`checkpoints/new_gat.msgpack` and `checkpoints/new_gatv2.msgpack` with JSON
-metadata beside each checkpoint.
+Open http://localhost:8080/reports/trials/local/v3_comparison/playback.html.
+Use a new output directory after changing settings. V3 defaults to 16 particles
+and 3 updates; the earlier full-budget corridor study used 100 particles and
+10 updates. `run_corridor` runs SI obstacle scenes. Generic SI/DI cost comparisons
+use `python -m planning`; its scenarios use `config.adversary_bound = F`, from
+which `required_robustness = 2F+1` is derived, unlike the explicit r in corridor
+scenarios. The shared control engine supports SVGD/MPPI with SI/DI, but the
+public corridor CLI fixes SI and the generic comparison CLI uses SVGD.
 
-For a quick end-to-end check with a subset of the training data:
+For 2D output first:
 
 ```bash
-python -m gnn train --model gatv2 --epochs 1 --limit 100
-python -m gnn test --model gatv2
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/local/v3_comparison --2d-only
 ```
 
-Common training options include `--epochs`, `--patience`, `--batch-size`,
-`--learning-rate`, `--validation-fraction`, `--seed`, `--train-data`,
-`--checkpoint`, `--limit`, and `--no-jit`. Test scripts accept `--test-data`,
-`--checkpoint`, and `--batch-size`. Run a script with `--help` for the complete
-CLI reference.
-
-### Historical baselines
-
-The original padded GAT entry points remain available:
+For a 1080p 3D MP4 (requires Chrome/Chromium, Node ≥22, FFmpeg and internet):
 
 ```bash
-python -m gnn train --pipeline historical --model gat
-python -m gnn test --pipeline historical --model gat
+.venv/bin/python -m planning.render_corridor_3d \
+  --input reports/trials/local/v3_comparison/playback.html \
+  --camera overview --fps 30 --output reports/trials/local/v3_comparison/svgd_3d.mp4
 ```
 
-The corresponding GATv2 baseline changes only the attention convolution:
+## Code and further reading
 
-```bash
-python -m gnn train --pipeline historical --model gatv2
-python -m gnn test --pipeline historical --model gatv2
-```
-
-Their checkpoints are `checkpoints/historical_gat.msgpack` and
-`checkpoints/historical_gatv2.msgpack`; separate `.optimizer.msgpack` files
-contain their final optimizer states.
-
-Joon's fixed original pipeline is also retained. It keeps the original padded
-representation and 80/20 experiment design while correcting checkpoint and
-test-batching consistency:
-
-```bash
-python -m legacy.old_fixed_train
-python -m legacy.old_fixed_test
-```
-
-It saves its best validation checkpoint as
-`checkpoints/old_fixed_model.msgpack`. Its evaluation subset is also used for
-early stopping, so the reported result is not an independent test score.
-
-## Run the complete comparison
-
-Run the four public configurations sequentially:
-
-```bash
-mkdir -p checkpoints
-bash scripts/run_all_variants.sh
-```
-
-The script creates a unique directory under `checkpoints/full_run_*` and saves
-checkpoints and logs for every configuration. It defaults to CUDA; on a
-CPU-only system, run:
-
-```bash
-JAX_PLATFORMS=cpu bash scripts/run_all_variants.sh
-```
-
-Environment variables can override the shared settings:
-
-```bash
-BATCH_SIZE=32 BASELINE_EPOCHS=200 EPOCHS=200 bash scripts/run_all_variants.sh
-```
-
-For a controlled four-way experiment in which every model uses the integrated
-training engine and the same dataset split, run:
-
-```bash
-bash scripts/run_shared_variants.sh
-```
-
-## Conformal evaluation
-
-The integrated test scripts can report calibrated uncertainty through LAC
-prediction sets and one-sided lower bounds. For 90% desired marginal coverage:
-
-```bash
-python -m gnn test --model gat --conformal-coverage 0.9
-python -m gnn test --model gatv2 --conformal-coverage 0.9
-```
-
-Use `--calibration-data PATH` to select a different independent calibration
-file. The report includes calibration and test coverage, mean prediction-set
-size, one-sided lower-bound coverage, and any examples missed by the prediction
-sets. The coverage interpretation requires calibration and future graphs to be
-exchangeable.
-
-## Reported metrics
-
-Evaluation scripts report:
-
-- exact robustness accuracy;
-- the fraction of predictions less than or equal to the true robustness;
-- mean signed deviation (`actual - predicted`); and
-- accuracy within one and two robustness classes.
-
-The observed lower-bound rate is an empirical metric, not a mathematical
-guarantee. Use the conformal option when calibrated uncertainty bounds are
-required.
-
-## Repository structure
-
-| Path | Description |
+| Location | Purpose |
 | --- | --- |
-| `gnn/variants.py` | Integrated training, evaluation, batching, and checkpointing |
-| `gnn/models/` | Current compact GAT and GATv2 models |
-| `gnn/dataset.py` | Current graph construction helper |
-| `conformal/scores.py` | Conformal prediction sets and one-sided lower bounds |
-| `planning/` | SVGD planner, experiment runner, example scenario, and pipeline diagram |
-| `legacy/` | Historical padded pipeline, fixed original baseline, and older variant |
-| `tests/` | Tests grouped away from runtime modules |
-| `scripts/run_all_variants.sh` | End-to-end comparison using public entry points |
-| `scripts/run_shared_variants.sh` | Matched-settings comparison using the integrated engine |
+| [gnn/](gnn/) | Data loading, training, evaluation and GAT/GATv2 models |
+| [conformal/scores.py](conformal/scores.py) | Calibration scores, quantiles and lower bounds |
+| [planning/dynamics.py](planning/dynamics.py) | SI/DI rollouts, input projection and generic control sampling |
+| [planning/control_integrator_planner.py](planning/control_integrator_planner.py) | Shared costs, optimization and acceptance archive |
+| [planning/svgd_cp_planner.py](planning/svgd_cp_planner.py) | GNN scorer, smooth guidance, hard CP scoring and SVGD update |
+| [planning/mppi.py](planning/mppi.py) | MPPI-style weights and sampling |
+| [planning/examples/](planning/examples/) | Scenario settings and obstacle geometry |
+| [planning/README.md](planning/README.md) | Detailed planner workflows and experiments |
+| [docs/CLASSIFIER_REFERENCE.md](docs/CLASSIFIER_REFERENCE.md) | Model architecture, training settings, historical baselines and CP evaluation |
+| [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) | Maintained code versus historical implementations |
+| [Experiment wrap-up](reports/experiment_wrapup/11-16/SUMMARY.md) | Saved studies and results; excludes hard robot-pair-filter outcomes |
 
-## Notes on performance
-
-Integrated records are converted once to compact NumPy arrays in host memory.
-A background thread prepares the next batch while the current batch runs on the
-device, and only complete batches are transferred to the device. Power-of-two
-edge capacities reduce the number of JAX compilations, although a new edge
-bucket, validation shape, or partial batch can still trigger compilation.
-
-The initial JSON parse loads the complete source file into host memory. Use
-`--limit` for smoke tests and `--no-jit` only for debugging. Check the printed
-`Devices:` line at startup to confirm whether JAX selected CPU or GPU.
-
-The [larger-circle visualization](reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/REPORT.md)
-uses a 5 m obstacle and natural individual side choices, with no fixed group sizes.
-It shows selected trajectories separately from two-sided candidates rejected
-by the robustness checks.
-
-The [current r=10 waiting study](reports/trials/11-15/r10_staggered_small_robots/paper/README.md)
-uses 0.10 m robot radii, a 0.25 m soft separation target and staggered cohort
-proposals. It exports publication figures and supplementary videos; see the
-[active workflow](planning/README.md#current-r10-waiting-experiment-and-publication-exports).
-
-[Experiment wrap-up — soft robot-to-robot collision avoidance only](reports/experiment_wrapup/11-16/SUMMARY.md)
-collects the saved studies, full results tables, solving times and visualization
-links. Hard robot-pair-filter outcomes are excluded; superseded SI results are
-kept in a separate audit appendix.
-
-## Narrow corridor and optimizer comparison (11-23 queued)
-
-The 11-23 single-integrator corridor trial keeps SVGD as the baseline and adds
-MPPI-style control sampling with the same cost and final filters. Its defaults
-are 50 robots, required r=10, 320 steps at 0.05 s (16 s), 100 particles, 10
-updates, and a 0.80 m passage. Robot radius is 0.10 m; robot-pair separation and
-goals remain soft costs. Walls block motion and communication. Waiting is
-seeded in open-loop proposals, not implemented as a reactive controller.
-
-See [configuration](planning/examples/narrow_corridor.json),
-[run commands and limitations](planning/README.md#narrow-corridor-matched-svgd-and-mppi-trial),
-and [local playback](reports/trials/11-23/corridor/playback.html).
-
-## Normal-flow 3D corridor playback (11-24)
-
-The latest visualization uses continuous single-integrator motion with no
-prescribed waiting or regrouping. Its full-screen 3D view includes drone models,
-group tracking, passage and first-person cameras, links, trails, goals, and compact
-network/separation charts. See [playback](reports/trials/11-24/corridor_flow/playback.html),
-[configuration](planning/examples/narrow_corridor_flow.json), and
-[run/export commands](planning/README.md#normal-corridor-flow-and-full-screen-3d-visualization-11-24).
-The 11-23 results above remain the historical queued experiment.
-
-## Professional light-theme demonstration (12-02)
-
-The latest presentation uses an off-white 3D scene, subtle grey grid, white
-panels and compact controls, with extra details expandable. Open the
-[interactive demo](reports/demos/12-02/light_corridor/playback.html), or the
-[SVGD](reports/demos/12-02/light_corridor/svgd_light.mp4) and
-[MPPI](reports/demos/12-02/light_corridor/mppi_light.mp4) 1080p/30 fps videos.
-The saved normal-flow trajectories and single-integrator dynamics are unchanged.
-[Rebuild/export instructions](planning/README.md#professional-light-theme-demonstration-12-02).
-
-## V1 and V2 demonstration library
-
-[V1](reports/demos/V1/playback.html) preserves the approved corridor demo,
-including videos, renderer sources and checksums.
-[V2](reports/demos/V2/playback.html) adds seven scattered circular pillars and
-persistent, individually colored robot flight paths. Its
-[video](reports/demos/V2/svgd_v2.mp4) uses the full-environment camera.
-[Open the version library](reports/demos/index.html).
-V2 retains the 50-robot single-integrator SVGD baseline, r=10, R=3 m,
-soft goals and soft robot-pair avoidance.
-Configuration: [scattered_obstacles_v2_through.json](planning/examples/scattered_obstacles_v2_through.json).
-
-The current V2 closes the upper and lower outside lanes with solid border
-obstacles. All 50 robots are verified to cross the internal passages and exit
-on the goal side; the earlier outer-detour presentation is archived separately.
-Configuration: [scattered_obstacles_v2_through.json](planning/examples/scattered_obstacles_v2_through.json).
+The checkpoint's original scope is up to 50-node graphs and robustness classes
+0–25. The planner accepts experimental larger teams, but that does not extend
+calibration validity. Scaling the robot count or changing the graph distribution
+requires separate evaluation and, where appropriate, new training/calibration data.

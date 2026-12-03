@@ -1,6 +1,15 @@
 # Experimental SVGD + conformal GATv2 planner
 
-## Demonstration versions: V1 and V2
+## Demonstration versions: V1, V2 and V3
+
+**V3** places two 0.80 m narrow openings in series at x = −2 m and +2 m.
+Open [V3 playback](../reports/demos/V3/playback.html) or watch the
+[V3 video](../reports/demos/V3/svgd_v3.mp4). It uses 50 SI robots, r=10,
+R=3 m, 320 steps at 0.05 s, 16 particles and 3 updates. Goals and robot-pair
+avoidance remain soft. Configure it in
+[`examples/two_layer_corridor_v3.json`](examples/two_layer_corridor_v3.json).
+For the complete project pipeline and local website launch commands, see the
+[main README](../README.md).
 
 **V1** is the approved light-theme corridor demo, preserved byte-for-byte in
 [`reports/demos/V1`](../reports/demos/V1/playback.html), with its videos,
