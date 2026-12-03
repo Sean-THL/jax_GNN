@@ -45,18 +45,29 @@ def main():
     bordered=setup.get('scene_kind')=='bordered_scattered_pillars'
     scattered=setup.get('scene_kind') in ('scattered_pillars','bordered_scattered_pillars')
     route_bounds=None
+    two_layer=setup.get('scene_kind')=='two_layer_corridor'
     if scattered:
-        from planning.scattered_obstacles import scene as pillar_scene,flow_controls as pillar_flow
-        if bordered:
+        from planning.scattered_obstacles import scene as pillar_scene,flow_controls as pillar_flow,configured_scene
+        if setup.get('geometry') is not None:
+            start,goal,circles,walls,bounds,route_bounds=configured_scene(setup['geometry'],args.robots,args.seed)
+        elif bordered:
             from planning.scattered_obstacles import bordered_scene
             start,goal,circles,walls,bounds,route_bounds=bordered_scene(args.robots,setup.get('obstacle_count',7),args.seed)
         else:start,goal,circles,bounds=pillar_scene(args.robots,setup.get('obstacle_count',7),args.seed);walls=()
     else:
         start,goal,walls,bounds=scene(args.robots,args.corridor_width,args.seed);circles=()
+        if two_layer:
+            centers=setup.get('passage_centers',[-2.,2.])
+            if len(centers)!=2 or not np.isfinite(centers).all() or centers[1]-centers[0]<=1.3:
+                parser.error('two-layer passage_centers must be two ordered x coordinates separated by more than 1.3 m')
+            walls=tuple((x-.4,y0,x+.4,y1) for x in centers for y0,y1 in ((bounds[1],-args.corridor_width/2),(args.corridor_width/2,bounds[3])))
     cfg=replace(cfg,dynamics='single_integrator',required_robustness=args.required_robustness,sampling_time=args.sampling_time,
         collision_filter=False,fixed_goal=False,
         circular_obstacles=circles,rectangular_obstacles=walls,workspace_bounds=bounds,block_communication=True)
     if scattered:controls,timing=pillar_flow(start,goal,args.particles,args.steps,cfg,args.seed,route_bounds)
+    elif two_layer:
+        if args.motion_mode!='flow':parser.error('two-layer corridor uses continuous-flow proposals')
+        controls,timing=flow_controls(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed,passage_centers=centers)
     else:controls,timing=(flow_controls if args.motion_mode=='flow' else queued_controls)(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed)
     scorer=ConformalGraphScorer(Path(setup['checkpoint']),Path(setup['calibration']),cfg.cp_coverage,cfg.cp_kind)
     import hashlib
@@ -96,6 +107,10 @@ def main():
             initial_proposal_timing=timing,
             warning='CP predictions on wall-occluded graphs are not calibrated guarantees. Degree/connectivity are necessary only. Robot-pair collisions and terminal goals are soft costs. One-shot planning; motion proposals use '+args.motion_mode+' timing; no reactive scheduling.')
         if scattered:payload['motion']['crossed_robots']=(np.concatenate((start[None],path))[:,:,0]>0.).sum(axis=1).tolist()
+        if two_layer:
+            full_path=np.concatenate((start[None],path))
+            payload['motion']['crossed_robots']=(full_path[:,:,0]>centers[-1]+.4).sum(axis=1).tolist()
+            payload['passage_crossings']=[dict(center_x=x,robots_exited=int((path[-1,:,0]>x+.4).sum())) for x in centers]
         if bordered:
             from planning.scattered_obstacles import traversal_check
             payload['field_traversal']=traversal_check(start,path,cfg)

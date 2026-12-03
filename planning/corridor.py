@@ -61,7 +61,7 @@ def queued_controls(start,goal,particles,steps,config,width=.8,seed=42):
     return np.asarray(output),metadata
 
 
-def flow_controls(start,goal,particles,steps,config,width=.8,seed=42):
+def flow_controls(start,goal,particles,steps,config,width=.8,seed=42,passage_centers=(0.,)):
     """Continuous progress along passage routes, with no launch/hold schedule."""
     from planning.obstacles import obstacle_check
     rng=np.random.default_rng(seed);duration=steps*config.sampling_time
@@ -72,7 +72,8 @@ def flow_controls(start,goal,particles,steps,config,width=.8,seed=42):
         controls=[]
         for i in range(len(start)):
             lane=available*np.sin(i*2.399963+k*.3)
-            route=np.array([start[i],[-.65,lane],[.65,lane],goal[i]])
+            gates=[[x+offset,lane] for x in passage_centers for offset in (-.65,.65)]
+            route=np.array([start[i],*gates,goal[i]])
             lengths=np.r_[0,np.cumsum(np.linalg.norm(np.diff(route,axis=0),axis=1))]
             q=phase**(1. if k==0 else rng.uniform(.94,1.06))
             progress=(3*q*q-2*q*q*q)*lengths[-1]

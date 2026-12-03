@@ -63,6 +63,23 @@ class CorridorTests(unittest.TestCase):
             self.assertTrue(obstacle_check(start,p,cfg)['clear'])
             self.assertLessEqual(np.linalg.norm(u,axis=-1).max(),cfg.maximum_speed+1e-5)
 
+    def test_two_layer_flow_clears_both_narrow_gates(self):
+        from planning.corridor import flow_controls
+        start,goal,_,bounds=scene()
+        centers=(-2.,2.)
+        walls=tuple((x-.4,y0,x+.4,y1) for x in centers for y0,y1 in ((-4.,-.4),(.4,4.)))
+        cfg=replace(self.config(),rectangular_obstacles=walls,workspace_bounds=bounds)
+        controls,metadata=flow_controls(start,goal,3,320,cfg,passage_centers=centers)
+        for u in controls:
+            p=start+.05*np.cumsum(u,axis=0)
+            self.assertTrue(obstacle_check(start,p,cfg)['clear'])
+            self.assertLessEqual(np.linalg.norm(u,axis=-1).max(),cfg.maximum_speed+1e-5)
+            np.testing.assert_allclose(p[-1],goal,atol=1e-5)
+        self.assertTrue(all(not m['prescribed_holds'] for m in metadata))
+        for center in centers:
+            crossing=np.array([[[center+1.,1.]]])
+            self.assertFalse(obstacle_check(np.array([[center-1.,1.]]),crossing,cfg)['clear'])
+
     def test_restart_matches_uninterrupted_optimizer(self):
         import tempfile
         from pathlib import Path

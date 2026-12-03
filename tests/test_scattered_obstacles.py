@@ -7,6 +7,22 @@ from planning.obstacles import obstacle_check
 
 
 class ScatteredTests(unittest.TestCase):
+    def test_editable_nine_pillar_layout_has_clear_bounded_proposals(self):
+        import json
+        from pathlib import Path
+        from planning.scattered_obstacles import configured_scene
+        setup=json.loads((Path(__file__).parents[1]/'planning/examples/scattered_obstacles_editable.json').read_text())
+        s,g,c,w,b,rb=configured_scene(setup['geometry'])
+        self.assertEqual(len(c),9)
+        self.assertTrue(any(x==0 and y==0 for x,y,r in c))
+        cfg=replace(PlannerConfig(**setup['planner']),circular_obstacles=c,rectangular_obstacles=w,workspace_bounds=b)
+        controls,_=flow_controls(s,g,2,320,cfg,route_bounds=rb)
+        self.assertLessEqual(np.linalg.norm(controls,axis=-1).max(),cfg.maximum_speed+1e-5)
+        for u in controls:
+            self.assertTrue(obstacle_check(s,s+cfg.sampling_time*np.cumsum(u,axis=0),cfg)['clear'])
+        bad=dict(setup['geometry'],circles=[[0,0,-1]])
+        with self.assertRaises(ValueError):configured_scene(bad)
+
     def test_layout_reproducible_and_varied(self):
         a=scene();b=scene()
         for x,y in zip(a,b):np.testing.assert_allclose(x,y)

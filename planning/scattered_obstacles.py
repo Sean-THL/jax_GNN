@@ -44,6 +44,24 @@ def scene(robots=50,count=7,seed=42):
     raise ValueError('could not generate a traversable scattered-pillar layout')
 
 
+def configured_scene(geometry,robots=50,seed=42):
+    """Read explicit [x,y,r] pillars and [xmin,ymin,xmax,ymax] boxes."""
+    from planning.corridor import scene as corridor_scene
+    start,goal,_,_=corridor_scene(robots,seed=seed)
+    circles=np.asarray(geometry['circles'],float)
+    walls=np.asarray(geometry.get('rectangles',[]),float).reshape(-1,4)
+    bounds=np.asarray(geometry['workspace_bounds'],float)
+    route_bounds=np.asarray(geometry.get('route_bounds',bounds),float)
+    if circles.ndim!=2 or circles.shape[1]!=3 or not len(circles) or not np.isfinite(circles).all() or (circles[:,2]<=0).any():
+        raise ValueError('geometry.circles requires one or more finite [x,y,radius>0] rows')
+    for box in [bounds,route_bounds,*walls]:
+        if box.shape!=(4,) or not np.isfinite(box).all() or np.any(box[:2]>=box[2:]):
+            raise ValueError('geometry boxes require [xmin,ymin,xmax,ymax]')
+    if np.any(route_bounds[:2]<bounds[:2]) or np.any(route_bounds[2:]>bounds[2:]):
+        raise ValueError('route_bounds must lie inside workspace_bounds')
+    return start,goal,tuple(map(tuple,circles)),tuple(map(tuple,walls)),tuple(bounds),tuple(route_bounds)
+
+
 def bordered_scene(robots=50,count=7,seed=42):
     """Close both exterior lanes; the only left/right passage is inside the field."""
     start,goal,circles,bounds=scene(robots,count,seed)
