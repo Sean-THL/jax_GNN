@@ -61,6 +61,6 @@
     "fixed_goal": false,
     "cp_gradient": "autodiff",
     "robot_radius": 0.2,
-    "collision_filter": true
+    "collision_filter": false
   }
 }

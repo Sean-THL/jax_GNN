@@ -30,6 +30,6 @@
     "cp_directions": 2,
     "cp_gradient": "spsa",
     "fixed_goal": false,
-    "collision_filter": true
+    "collision_filter": false
   }
 }

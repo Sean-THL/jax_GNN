@@ -16,6 +16,8 @@ class AutodiffPlannerTests(unittest.TestCase):
         particles = jnp.asarray([[[[0., 0.], [0.4, 0.1], [0.2, 0.6]]]])
         cost, gradient = evaluate(particles)
         self.assertTrue(np.isfinite(np.asarray(gradient)).all())
+        forward = make_smooth_cp_value_and_grad(model, 0., config, differentiate=False)(particles)
+        np.testing.assert_allclose(forward, cost, rtol=1e-5)
         self.assertGreater(float(jnp.linalg.norm(gradient)), 1e-5)
         index = np.unravel_index(np.argmax(np.abs(np.asarray(gradient))), gradient.shape)
         step = 1e-3

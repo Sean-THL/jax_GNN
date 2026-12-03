@@ -11,7 +11,7 @@ class PassingScorer:
 class JointFilterTests(unittest.TestCase):
     def waypoint_config(self):
         return PlannerConfig(20.,.45,10.,1.,1,cp_weight=0.,degree_weight=0.,
-                             collision_weight=0.,speed_weight=0.,svgd_step_size=0.,robot_radius=.2)
+                             collision_weight=0.,speed_weight=0.,svgd_step_size=0.,robot_radius=.2,collision_filter=True)
 
     def test_waypoint_crossing_rejected_between_clear_samples(self):
         start=np.array([[-1.,0.],[1.,0.]])

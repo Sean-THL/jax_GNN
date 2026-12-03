@@ -7,6 +7,7 @@ from planning.dynamics import rollout_single_integrator,initial_controls,project
 from planning.collision_metrics import linear_separation
 from planning.svgd_cp_planner import PlannerConfig,plan
 from planning.single_integrator_planner import plan_single_integrator
+from planning.control_integrator_planner import control_objective
 
 
 class PassingScorer:
@@ -14,10 +15,19 @@ class PassingScorer:
 
 
 class SingleIntegratorTests(unittest.TestCase):
+    def test_base_cost_and_gradient_use_single_integrator_positions(self):
+        cfg=replace(self.config(),sampling_time=.5,path_weight=0.,goal_weight=7.,speed_weight=0.)
+        start=jnp.array([[-1.,0.],[1.,0.]])
+        u=jnp.ones((3,2,2))*.4;goal=start+jnp.array([2.,1.])
+        actual=control_objective(u,start,goal,cfg)
+        expected=lambda value:7.*jnp.mean((start+.5*jnp.sum(value,axis=0)-goal)**2)
+        np.testing.assert_allclose(actual,expected(u),rtol=1e-6)
+        np.testing.assert_allclose(jax.grad(lambda value:control_objective(value,start,goal,cfg))(u),jax.grad(expected)(u),rtol=1e-6)
+
     def config(self):
         return PlannerConfig(3.,.45,3.,1.,1,dynamics='single_integrator',maximum_acceleration=0.,
             cp_weight=0.,degree_weight=0.,collision_weight=0.,path_weight=1.,terminal_velocity_weight=0.,
-            control_weight=0.,svgd_step_size=0.,robot_radius=.2)
+            control_weight=0.,svgd_step_size=0.,robot_radius=.2,collision_filter=True)
 
     def test_rollout_and_control_gradient_are_single_integration(self):
         controls=jnp.array([[[1.,0.]],[[0.,2.]]]);start=jnp.zeros((1,2))
@@ -87,3 +97,18 @@ class SingleIntegratorTests(unittest.TestCase):
     def test_hard_goal_pin_is_rejected(self):
         with self.assertRaisesRegex(ValueError,'fixed_goal'):
             plan(np.array([[0.,0.],[1.,0.]]),np.array([[1.,0.],[2.,0.]]),np.zeros((2,2,2,2)),PassingScorer(),replace(self.config(),fixed_goal=True),1)
+
+    def test_default_acceptance_keeps_robot_collision_as_soft_cost(self):
+        cfg=PlannerConfig(3.,.45,3.,1.,1,dynamics='single_integrator',cp_weight=0.,
+            degree_weight=0.,collision_weight=1000.,svgd_step_size=0.,robot_radius=.2)
+        self.assertFalse(cfg.collision_filter)
+        start=np.array([[-1.,0.],[1.,0.]]);goal=-start
+        controls=np.array([[[[1.,0.],[-1.,0.]],[[1.,0.],[-1.,0.]]]]*2)
+        selected,report=plan(start,goal,controls,PassingScorer(),cfg,1)
+        self.assertIsNotNone(selected)
+        self.assertEqual(report['collision_rejected_candidates'],0)
+        self.assertEqual(report['passing_candidates'],4)
+        self.assertFalse(linear_separation(start,selected,.45,robot_radius=.2)['zero_collision'])
+        with_penalty=float(control_objective(jnp.asarray(controls[0]),start,goal,cfg))
+        without_penalty=float(control_objective(jnp.asarray(controls[0]),start,goal,replace(cfg,collision_weight=0.)))
+        self.assertGreater(with_penalty,without_penalty)

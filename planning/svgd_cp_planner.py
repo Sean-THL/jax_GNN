@@ -27,6 +27,7 @@ from conformal.scores import (
 )
 from gnn.variants import model_class, predict_probabilities, prepare_records, read_records
 from planning.connectivity import adjacency, smooth_adjacency
+from planning.obstacles import visibility, obstacle_cost
 from planning.acceptance import separation_acceptance
 
 MAX_PLANNING_ROBOTS = 100
@@ -62,7 +63,15 @@ class PlannerConfig:
     terminal_velocity_weight: float = 2.0
     control_weight: float = 0.01
     robot_radius: float | None = None  # metres; None for historical point-only scenarios
-    collision_filter: bool = True  # hard final separation acceptance, in addition to CP
+    collision_filter: bool = False  # robot separation is a soft cost by default
+
+    circular_obstacles: tuple = ()
+    rectangular_obstacles: tuple = ()  # (xmin,ymin,xmax,ymax), metres
+    workspace_bounds: tuple = ()  # same order; hard SI position limits
+    obstacle_weight: float = 1000.0
+    obstacle_margin: float = .05
+    block_communication: bool = False
+    visibility_temperature: float = .15
 
     @property
     def maximum_step(self) -> float:
@@ -74,6 +83,7 @@ def communication_records(
     radius: float,
     mode: str = "hard",
     sigma: float | None = None,
+    obstacles: tuple = (), block_communication: bool = False, rectangles: tuple = (),
 ) -> list[dict]:
     """Create binary compact graphs or weighted dense equation-(7) graphs."""
     positions = np.asarray(positions, dtype=np.float32)
@@ -86,7 +96,9 @@ def communication_records(
         raise ValueError("connectivity mode must be 'hard' or 'smooth'")
     if sigma is not None and sigma <= 0:
         raise ValueError("connectivity sigma must be positive")
-    weights = np.asarray(adjacency(positions, radius, mode, sigma))
+    weights = adjacency(positions, radius, mode, sigma)
+    if block_communication:weights=weights*visibility(positions,obstacles,mode=="smooth",rectangles=rectangles)
+    weights=np.asarray(weights)
     records = []
     for graph_weights in weights:
         if mode == "hard":
@@ -148,7 +160,8 @@ class ConformalGraphScorer:
         positions = np.asarray(positions)
         bounds = []
         for begin in range(0, len(positions), self.graph_chunk_size):
-            records = communication_records(positions[begin:begin+self.graph_chunk_size], radius, mode, sigma)
+            records = communication_records(positions[begin:begin+self.graph_chunk_size], radius, mode, sigma,
+                getattr(self,"circular_obstacles",()),getattr(self,"block_communication",False),getattr(self,"rectangular_obstacles",()))
             if mode=='hard' and getattr(self,'cache_hard_batches',False):
                 for offset in range(0,len(records),self.batch_size):
                     batch=records[offset:offset+self.batch_size]
@@ -177,7 +190,7 @@ class ConformalGraphScorer:
         return np.concatenate(bounds) if bounds else np.empty(0, dtype=int)
 
 
-def make_smooth_cp_value_and_grad(model, quantile, config: PlannerConfig):
+def make_smooth_cp_value_and_grad(model, quantile, config: PlannerConfig, differentiate=True):
     """Freeze the model and differentiate a continuous, non-certified surrogate.
 
     Expected class minus the one-sided calibration correction replaces integer
@@ -195,6 +208,8 @@ def make_smooth_cp_value_and_grad(model, quantile, config: PlannerConfig):
         weights = smooth_adjacency(
             positions, config.communication_radius, config.connectivity_sigma
         )
+        if config.block_communication:
+            weights=weights*visibility(positions,config.circular_obstacles,True,config.visibility_temperature,config.rectangular_obstacles)
         features = jnp.stack((weights.sum(axis=1), jnp.ones(robots)), axis=-1)
         frozen = nnx.merge(graphdef, state)
         frozen.batchsize = 1
@@ -208,7 +223,7 @@ def make_smooth_cp_value_and_grad(model, quantile, config: PlannerConfig):
         shortfall = jnp.maximum(config.required_robustness - lower.min(), 0.0)
         return config.cp_weight * shortfall**2
 
-    return jax.jit(lambda particles: jax.lax.map(jax.value_and_grad(single), particles))
+    return jax.jit(lambda particles: jax.lax.map(jax.value_and_grad(single) if differentiate else single, particles))
 
 
 def svgd_direction(particles: np.ndarray, log_density_gradient: np.ndarray) -> np.ndarray:
@@ -257,10 +272,13 @@ def _smooth_cost_single(waypoints, start, goal, config: PlannerConfig):
         soft_edges = jax.nn.sigmoid(
             (config.communication_radius - distance) / config.smooth_temperature
         )
+    if config.block_communication:
+        soft_edges=soft_edges*visibility(path,config.circular_obstacles,True,config.visibility_temperature,config.rectangular_obstacles)
     soft_degree = (soft_edges * off_diagonal).sum(axis=-1)
     degree_shortfall = jnp.maximum(config.required_robustness - soft_degree[1:], 0.0)
     return (
-        config.goal_weight * jnp.mean((waypoints[-1] - goal) ** 2)
+        obstacle_cost(path,config)
+        + config.goal_weight * jnp.mean((waypoints[-1] - goal) ** 2)
         + config.path_weight * jnp.mean(step_squared)
         + config.collision_weight * collision
         + config.speed_weight * jnp.mean(jnp.maximum(step_length - config.maximum_step, 0.0) ** 2)
@@ -319,6 +337,8 @@ def plan(
     if config.dynamics == 'single_integrator':
         from planning.single_integrator_planner import plan_single_integrator
         return plan_single_integrator(start,goal,initial_particles,scorer,config,iterations,seed,record_particles)
+    if config.circular_obstacles or config.rectangular_obstacles or config.workspace_bounds:
+        raise ValueError("continuous obstacle filtering requires single_integrator dynamics")
     if config.dynamics != "waypoints":
         raise ValueError("dynamics must be waypoints, double_integrator or single_integrator")
     start, goal = np.asarray(start, np.float32), np.asarray(goal, np.float32)
