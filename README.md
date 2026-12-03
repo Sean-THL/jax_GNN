@@ -30,6 +30,18 @@ controller. Open [V4 playback](reports/demos/V4/playback.html), or watch the
 V4 retains the original 100 particles and 10 updates; its saved trajectories
 are reused without a new optimization run.
 
+**[V4 smooth](reports/demos/V4_smooth/playback.html)** is a separate new SI run
+with gentler approach/departure ramps, 0.25 s Gaussian temporal smoothing of
+queued proposals, and `control_rate_weight: 1`. Its
+[video](reports/demos/V4_smooth/svgd_smooth.mp4) uses a newly optimized and
+rechecked trajectory, rather than smoothing only the displayed positions.
+The maximum velocity jump between consecutive controls decreases from 2.43
+to 0.21 m/s per 0.05 s step (0.46 m/s when start/stop transitions from rest
+are also included). All 50 robots reach their goal tolerance and the current
+filters pass.
+This quick variant uses 16 particles and 3 updates, so its runtime is not a
+matched-budget comparison with original V4. The original result is preserved.
+
 ### Start the demo website
 
 From a checkout of this branch:
@@ -53,6 +65,19 @@ control communication links, robot IDs, flight paths and expanded metrics.
 Stop the server with `Ctrl+C`. Saved playback needs no GPU or model checkpoint;
 the browser needs internet access to load Three.js. GitHub's file view displays
 HTML source; use the local server to run the interactive page.
+
+### Publish a public website with GitHub Pages
+
+In this repository's **Settings → Pages**, choose **Deploy from a branch**,
+select **cleanup-repository-layout** and **/(root)**, then click **Save**.
+The root `.nojekyll` file serves the saved demos as static files.
+See [GitHub's publishing-source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+After the Pages deployment succeeds, the public library address will be
+https://sean-thl.github.io/jax_GNN/reports/demos/ . V4 will be at
+https://sean-thl.github.io/jax_GNN/reports/demos/V4/playback.html .
+These addresses require Pages to be enabled; pushing files alone does not
+activate hosting. Visitors need only a browser, not a terminal or GPU.
 
 ## The whole pipeline
 
@@ -179,6 +204,12 @@ than making it a hard constraint.
 | Terminal velocity | Small squared final velocity error | `terminal_velocity_weight: 2`; target zero |
 | Control effort | Small squared control inputs | `control_weight: 0.01` |
 | GNN–CP guidance | Penalize the worst predicted robustness shortfall | `cp_weight: 5` |
+
+An optional `control_rate_weight` adds
+`weight * mean(((u[k+1] - u[k]) / dt)^2)` in the shared control engine.
+It discourages abrupt velocity changes for SI and abrupt acceleration changes
+for DI. Its default is zero; V4 smooth sets it to 1. This rate penalty is soft,
+while the existing SI speed or DI acceleration input bounds remain hard.
 
 **Smooth graphs guide movement.** Off-diagonal communication weights vary with
 robot separation and vanish outside R. Their row sums give soft degree. With

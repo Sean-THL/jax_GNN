@@ -2,6 +2,28 @@
 
 ## Demonstration versions: V1, V2, V3 and V4
 
+**[V4 smooth](../reports/demos/V4_smooth/playback.html)** is a separate SI trial
+addressing the original queued trajectory's sudden turns and starts/stops.
+The proposal uses smooth velocity ramps plus 0.25 s Gaussian temporal smoothing,
+with an extended straight throat to retain wall clearance. The optimizer adds
+`control_rate_weight * mean((diff(u) / dt)^2)`; the weight is 1 in this trial
+and defaults to 0 for older configurations. CP, continuous obstacle and graph
+checks are rerun on the new candidate paths. The viewer also retains a stopped
+robot's heading. SI speed remains hard bounded, while the rate penalty, goal
+and pair-collision costs are soft.
+
+Configuration: [`examples/original_corridor_v4_smooth.json`](examples/original_corridor_v4_smooth.json).
+The run uses 16 particles and 3 updates; its solve time should not be compared
+directly with the original 100-particle/10-update timing benchmark.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/original_corridor_v4_smooth.json \
+  --output reports/trials/local/v4_smooth
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/local/v4_smooth --html-only
+```
+
 **V4** presents the original 11-23 queued corridor results in the current light
 3D viewer. Open [V4](../reports/demos/V4/playback.html), with SVGD and MPPI
 available in the planner selector, or watch the
