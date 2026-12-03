@@ -46,7 +46,13 @@ def main():
     scattered=setup.get('scene_kind') in ('scattered_pillars','bordered_scattered_pillars')
     route_bounds=None
     two_layer=setup.get('scene_kind')=='two_layer_corridor'
-    if scattered:
+    spreading=setup.get('scene_kind')=='four_way_spread';task=None
+    if spreading:
+        from planning.four_way_spread import scene as spread_scene
+        start,goal,bounds,task=spread_scene(args.robots,args.required_robustness,args.seed,setup.get('goal_distance',6.))
+        circles=();walls=()
+        cfg=replace(cfg,robust_core=tuple(task['core_indices']))
+    elif scattered:
         from planning.scattered_obstacles import scene as pillar_scene,flow_controls as pillar_flow,configured_scene
         if setup.get('geometry') is not None:
             start,goal,circles,walls,bounds,route_bounds=configured_scene(setup['geometry'],args.robots,args.seed)
@@ -64,7 +70,10 @@ def main():
     cfg=replace(cfg,dynamics='single_integrator',required_robustness=args.required_robustness,sampling_time=args.sampling_time,
         collision_filter=False,fixed_goal=False,
         circular_obstacles=circles,rectangular_obstacles=walls,workspace_bounds=bounds,block_communication=True)
-    if scattered:controls,timing=pillar_flow(start,goal,args.particles,args.steps,cfg,args.seed,route_bounds)
+    if spreading:
+        from planning.four_way_spread import proposals
+        controls,timing=proposals(start,goal,args.particles,args.steps,cfg,task,setup.get('maximum_extension',6.),args.seed)
+    elif scattered:controls,timing=pillar_flow(start,goal,args.particles,args.steps,cfg,args.seed,route_bounds)
     elif two_layer:
         if args.motion_mode!='flow':parser.error('two-layer corridor uses continuous-flow proposals')
         controls,timing=flow_controls(start,goal,args.particles,args.steps,cfg,args.corridor_width,args.seed,passage_centers=centers)
@@ -110,6 +119,18 @@ def main():
             initial_proposal_timing=timing,
             warning='CP predictions on wall-occluded graphs are not calibrated guarantees. Degree/connectivity are necessary only. Robot-pair collisions and terminal goals are soft costs. One-shot planning; motion proposals use '+args.motion_mode+' timing; no reactive scheduling.')
         if scattered:payload['motion']['crossed_robots']=(np.concatenate((start[None],path))[:,:,0]>0.).sum(axis=1).tolist()
+        if spreading:
+            from planning.four_way_spread import metrics
+            from planning.robust_growth import trajectory_certificate
+            spread=metrics(start,path,task);certificate=trajectory_certificate(start,path,cfg)
+            payload.update(task=task,dispersion=spread,robustness_certificate=certificate)
+            payload['motion']['crossed_robots']=spread['outward_robots']
+            payload['motion']['queue_wait_robot_seconds']=0.
+            row['queue_wait_robot_seconds']=0.  # no corridor/queue in this task
+            row.update(initial_area_m2=spread['initial_area_m2'],final_area_m2=spread['final_area_m2'],
+                initial_diameter_m=spread['initial_diameter_m'],final_diameter_m=spread['final_diameter_m'],
+                certified_r=certificate['certified_r'],continuous_robustness_certified=certificate['passes'])
+            payload['warning']='CP predictions guide planning; a separate conservative clique-growth certificate proves r >= target throughout obstacle-free SI intervals. Goal arrival and robot-pair separation are soft costs. One-shot planning; selected by weighted cost, not a proof of globally maximum spread.'
         if two_layer:
             full_path=np.concatenate((start[None],path))
             payload['motion']['crossed_robots']=(full_path[:,:,0]>centers[-1]+.4).sum(axis=1).tolist()
@@ -120,6 +141,27 @@ def main():
             payload['summary']['all_robots_through_field']=payload['field_traversal']['all_robots_through_field']
         output.write_text(json.dumps(payload));rows.append(row)
         (args.output/'summary.json').write_text(json.dumps(rows,indent=2));print(json.dumps(row),flush=True)
+    if spreading and not (args.output/'reference.json').exists():
+        from planning.four_way_spread import metrics
+        from planning.robust_growth import trajectory_certificate
+        phase=np.linspace(0,1,args.steps+1);ease=10*phase**3-15*phase**4+6*phase**5
+        reference=start[None]+ease[:,None,None]*(goal-start)[None]
+        u=np.diff(reference,axis=0)/cfg.sampling_time;spread=metrics(start,reference[1:],task)
+        reference_graphs=graphs(reference,scorer,cfg)
+        ref_motion=motion_metrics(start,goal,reference[1:],u,cfg.sampling_time)
+        ref_motion['crossed_robots']=spread['outward_robots']
+        ref_motion['queue_wait_robot_seconds']=0.
+        certificate=trajectory_certificate(start,reference[1:],cfg)
+        ref=dict(start=start.tolist(),goal=goal.tolist(),waypoints=reference[1:].tolist(),controls=u.tolist(),
+            config=asdict(cfg),parameters=vars(args)|{'output':str(args.output),'scenario':str(args.scenario)},
+            visualization=dict(setup.get('visualization',{}),title='Unconstrained four-way reference'),
+            summary=dict(optimizer='reference',status='reference_only',solving_seconds=0.,
+                minimum_cp_bound=min(reference_graphs['cp_bound']),minimum_degree=min(reference_graphs['min_degree']),
+                maximum_components=max(reference_graphs['components']),shown_trajectory='unconstrained reference; not an accepted plan'),
+            graphs=reference_graphs,motion=ref_motion,dispersion=spread,task=task,robustness_certificate=certificate,
+            collision_metrics=linear_separation(start,reference[1:],cfg.minimum_separation,robot_radius=cfg.robot_radius),
+            warning='Direct goal interpolation reference only: no optimization or constraint acceptance. Do not report as planner success.')
+        (args.output/'reference.json').write_text(json.dumps(ref))
 
 
 if __name__=='__main__':main()

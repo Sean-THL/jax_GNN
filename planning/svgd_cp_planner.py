@@ -63,6 +63,8 @@ class PlannerConfig:
     terminal_velocity_weight: float = 2.0
     control_weight: float = 0.01
     control_rate_weight: float = 0.0  # SI velocity changes; DI acceleration changes
+    spread_weight: float = 0.0  # reward terminal variance about the swarm centroid
+    robust_core: tuple = ()  # optional clique-growth certificate, obstacle-free SI only
     robot_radius: float | None = None  # metres; None for historical point-only scenarios
     collision_filter: bool = False  # robot separation is a soft cost by default
 

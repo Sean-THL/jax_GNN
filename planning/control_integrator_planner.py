@@ -25,10 +25,12 @@ def control_objective(u,start,goal,config):
     speed=jnp.sqrt(jnp.sum(v*v,axis=-1)+1e-12)
     rate_cost=(config.control_rate_weight*jnp.mean((jnp.diff(u,axis=0)/config.sampling_time)**2)
                if config.control_rate_weight else 0.)
+    spread_cost=(-config.spread_weight*jnp.mean(jnp.sum((p[-1]-p[-1].mean(axis=0))**2,axis=-1))
+                 if config.spread_weight else 0.)
     return (_smooth_cost_single(p,start,goal,replace(config,speed_weight=0.))
         +config.speed_weight*jnp.mean(jnp.maximum(speed-config.maximum_speed,0.)**2)
         +config.terminal_velocity_weight*jnp.mean((v[-1]-jnp.asarray(config.goal_velocity))**2)
-        +config.control_weight*jnp.mean(u*u)+rate_cost)
+        +config.control_weight*jnp.mean(u*u)+rate_cost+spread_cost)
 
 
 def plan_control_integrator(start, goal, initial_controls, scorer, config, iterations, seed=42, record_particles=False, compare_cp_only=False, record_split=False, record_waiting=False, optimizer="svgd", mppi_noise=.15, mppi_temperature=1., checkpoint_path=None):
@@ -68,6 +70,10 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
         raise ValueError('obstacle margin/weight must be nonnegative and visibility temperature positive')
     if not np.isfinite(config.control_rate_weight) or config.control_rate_weight<0:
         raise ValueError('control_rate_weight must be finite and nonnegative')
+    if not np.isfinite(config.spread_weight) or config.spread_weight<0:
+        raise ValueError('spread_weight must be finite and nonnegative')
+    if config.robust_core and (not single or config.circular_obstacles or config.rectangular_obstacles):
+        raise ValueError('robust_core certification requires obstacle-free single-integrator dynamics')
     for circle in config.circular_obstacles:
         if len(circle)!=3 or not np.isfinite(circle).all() or circle[2]<=0:
             raise ValueError('circular obstacles require finite (cx,cy,radius>0)')
@@ -180,6 +186,12 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
                 graph_check=necessary_graph_check(start,np.asarray(p[index]),config)
                 if not graph_check['passes']:
                     reason='insufficient_hard_graph'
+                    rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
+                    continue
+            if config.robust_core:
+                from planning.robust_growth import trajectory_certificate
+                if not trajectory_certificate(start,np.asarray(p[index]),config)['passes']:
+                    reason='robust_growth_certificate'
                     rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
                     continue
             if record_waiting:
