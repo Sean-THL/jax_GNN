@@ -76,14 +76,15 @@ def traversal_check(start,positions,config):
             mask=(np.minimum(a[:,0],b[:,0])<=x)&(np.maximum(a[:,0],b[:,0])>=x)&(np.abs(dx)>1e-12)
             t=(x-a[mask,0])/dx[mask]
             ys=a[mask,1]+t*(b[mask,1]-a[mask,1])
-            crossed.append(bool(len(ys)))
+            crossed.append(bool(np.any(dx[mask]>0)))
             if len(ys):
                 minimum=min(minimum,float(ys.min()));maximum=max(maximum,float(ys.max()))
                 violations+=int(((ys<lo-1e-5)|(ys>hi+1e-5)).sum())
         checks.append(dict(x_m=float(x),allowed_y_m=[float(lo),float(hi)],robots_crossed=sum(crossed),
             outer_passage_violations=violations,observed_y_m=None if minimum==float('inf') else [minimum,maximum]))
-    return dict(all_robots_through_field=all(c['robots_crossed']==path.shape[1] and c['outer_passage_violations']==0 for c in checks),
-        robots=path.shape[1],gates=checks)
+    entered=int((path[0,:,0]<-8.-pad).sum());exited=int((path[-1,:,0]>8.+pad).sum())
+    return dict(all_robots_through_field=bool(entered==path.shape[1] and exited==path.shape[1] and all(c['robots_crossed']==path.shape[1] and c['outer_passage_violations']==0 for c in checks)),
+        robots=path.shape[1],robots_started_left=entered,robots_exited_right=exited,gates=checks)
 
 
 def flow_controls(start,goal,particles,steps,config,seed=42,route_bounds=None):

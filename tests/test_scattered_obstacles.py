@@ -63,7 +63,16 @@ class BorderedFieldTests(unittest.TestCase):
             self.assertTrue(obstacle_check(s,p,cfg)['clear'])
             result=traversal_check(s,p,cfg)
             self.assertTrue(result['all_robots_through_field'])
+            self.assertEqual(result['robots_exited_right'],50)
             self.assertTrue(all(g['robots_crossed']==50 for g in result['gates']))
         self.assertFalse(cfg.fixed_goal);self.assertFalse(cfg.collision_filter)
+
+    def test_returning_to_start_is_not_a_completed_traversal(self):
+        from planning.scattered_obstacles import traversal_check
+        s,g,cfg,rb=self.setup_field();controls,_=flow_controls(s,g,2,320,cfg,route_bounds=rb)
+        p=s+.05*np.cumsum(controls[0],axis=0)
+        result=traversal_check(s,np.concatenate((p,p[::-1])),cfg)
+        self.assertFalse(result['all_robots_through_field'])
+        self.assertEqual(result['robots_exited_right'],0)
 
 if __name__=='__main__':unittest.main()
