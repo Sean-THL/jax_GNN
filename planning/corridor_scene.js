@@ -61,7 +61,7 @@ async function mountScene(){
   }
   function render(s){const mode=$('camera').value,centroid=center(s),follow=$('follow').checked;document.body.classList.toggle('fpv',mode==='fpv');
    if(mode==='group'&&!follow){if(previousCenter){const delta=centroid.clone().sub(previousCenter);camera.position.add(delta);orbit.target.add(delta);}previousCenter=centroid;}
-   drones.forEach((drone,i)=>{const p=s.p[i],v=s.u[i];drone.position.set(p[0],.21,-p[1]);if(Math.hypot(...v)>.015)headings[i].set(v[0],0,-v[1]).normalize();drone.rotation.y=Math.atan2(v[1],v[0]);drone.visible=!(mode==='fpv'&&i===Math.max(focus,0));labels[i].visible=$('ids').checked||focus===i;
+   drones.forEach((drone,i)=>{const p=s.p[i],v=s.u[i];drone.position.set(p[0],.21,-p[1]);if(Math.hypot(...v)>.015)headings[i].set(v[0],0,-v[1]).normalize();drone.rotation.y=Math.atan2(-headings[i].z,headings[i].x);drone.visible=!(mode==='fpv'&&i===Math.max(focus,0));labels[i].visible=$('ids').checked||focus===i;
     const arrow=arrows[i];arrow.visible=$('arrows').checked;arrow.position.copy(drone.position);arrow.setDirection(headings[i]);arrow.setLength(Math.max(.05,Math.hypot(...v)*.22),.06,.03);
    });staticGroup.children.forEach(o=>{if(o.userData.goal)o.visible=$('ids').checked;});
    const dynamicKey=`${s.i}/${focus}/${$('links').checked}/${$('trails').checked}`;
