@@ -1,0 +1,23 @@
+[
+  {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 112.76689294300013,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 34,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 1,
+    "minimum_separation_m": 0.16061983828029863,
+    "goal_mean_error_m": 4.6420371659264115,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 0,
+    "accepted_candidates": 99,
+    "shown_trajectory": "accepted selection",
+    "initial_area_m2": 3.72657494636215,
+    "final_area_m2": 11.14108909669551,
+    "initial_diameter_m": 2.8190279766550814,
+    "final_diameter_m": 4.241933185372056,
+    "certified_r": 10,
+    "continuous_robustness_certified": true
+  }
+]

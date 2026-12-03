@@ -1,0 +1,63 @@
+{
+  "version": "V5",
+  "description": "Four-direction spreading task, with CP and continuous r-robustness certificate; reference is not accepted.",
+  "scenario": "planning/examples/four_way_spread_v5.json",
+  "sources": {
+    "svgd": {
+      "file": "reports/trials/12-03/four_way_spread_v5_w200/svgd.json",
+      "sha256": "c968b117a4127e2dc265730f50b2a196df1667d3d3e0f69ca185bc64681a4dc6"
+    },
+    "reference": {
+      "file": "reports/trials/12-03/four_way_spread_v5_w200/reference.json",
+      "sha256": "ecfdac5d54761867243e0717c8c3874b60368659d58ab086fa0071e173822875"
+    }
+  },
+  "summary": {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 115.43378552799913,
+    "minimum_cp_bound": 10,
+    "minimum_degree": 12,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 0,
+    "minimum_separation_m": 0.2577798114365014,
+    "goal_mean_error_m": 3.8717781627057484,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 0,
+    "accepted_candidates": 90,
+    "shown_trajectory": "accepted selection",
+    "initial_area_m2": 3.72657494636215,
+    "final_area_m2": 26.253359159489552,
+    "initial_diameter_m": 2.8190279766550814,
+    "final_diameter_m": 6.531403022552556,
+    "certified_r": 10,
+    "continuous_robustness_certified": true
+  },
+  "robustness_certificate": {
+    "passes": true,
+    "certified_r": 10,
+    "core_size": 19,
+    "failed_graphs": [],
+    "minimum_reached_nodes": 50,
+    "continuous_time": true,
+    "intervals_checked": 320,
+    "certificate": "clique_core_plus_r_neighbor_growth_on_interval_support",
+    "limitation": "Sufficient construction; failure does not prove a graph is non-robust."
+  },
+  "reference_summary": {
+    "optimizer": "reference",
+    "status": "reference_only",
+    "solving_seconds": 0.0,
+    "minimum_cp_bound": 6,
+    "minimum_degree": 9,
+    "maximum_components": 4,
+    "shown_trajectory": "unconstrained reference; not an accepted plan"
+  },
+  "files": {
+    "playback.html": "ad2d7e0366542b6f7daf74ffa8dcdaea036b390ec882bff0263a228aca087163",
+    "svgd_v5.mp4": "1a08eab96d2f9cf9fff0e053b0ae31f30642e3d3a8df3664a9be6d22d7ffba60",
+    "reference_v5.mp4": "55628d812f4d08d14742b9fde7f49a2a88f23faa2e9670b8dc86ae632fc46c68",
+    "poster.png": "76996de5088fa2eea4631be83784e076714a280bfe2e3ed1e1c30d7d250dc8f8",
+    "reference_poster.png": "f5f9a969893cebd99af09bbba6c5711fab644b00cb608bcb94769c154b9b2e44"
+  }
+}
