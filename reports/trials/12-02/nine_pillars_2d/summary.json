@@ -1,0 +1,18 @@
+[
+  {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 44.02572482100004,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 42,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 177,
+    "minimum_separation_m": 0.0010608798616751935,
+    "goal_mean_error_m": 0.03438646280267603,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 64,
+    "shown_trajectory": "accepted selection",
+    "all_robots_through_field": true
+  }
+]
