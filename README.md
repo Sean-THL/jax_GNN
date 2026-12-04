@@ -60,6 +60,7 @@ run only the server command. Leave that terminal running, then open:
 - **V3:** http://localhost:8080/reports/demos/V3/playback.html
 - **V4:** http://localhost:8080/reports/demos/V4/playback.html
 - **V5:** http://localhost:8080/reports/demos/V5/playback.html
+- **V6:** http://localhost:8080/reports/demos/V6/playback.html
 
 Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
 control communication links, robot IDs, flight paths and expanded metrics.
@@ -79,6 +80,28 @@ https://sean-thl.github.io/jax_GNN/reports/demos/ . V4 will be at
 https://sean-thl.github.io/jax_GNN/reports/demos/V4/playback.html .
 These addresses require Pages to be enabled; pushing files alone does not
 activate hosting. Visitors need only a browser, not a terminal or GPU.
+
+## V6: leaders pull outward, followers rearrange
+
+[Open V6](reports/demos/V6/playback.html) ·
+[Watch V6](reports/demos/V6/svgd_v6.mp4).
+Four **blue leaders** have outward goals; 46 **coral followers** have no terminal
+position targets. This adapts the leader–follower behavior of the
+[reference's Spread out scene](https://joonlee16.github.io/playground/strong-r-cbf),
+while retaining our SI dynamics, one-shot SVGD planner, GNN–CP guidance and
+**global r = 10** requirement. It does not reproduce the reference's DI CBF
+controller or its leader-relative strong-r metric.
+
+V6 removes V5's fixed core identities. A conservative certificate may choose
+different certifying clique members on every SI interval; no robot is pinned
+to a position. In the recorded run, leaders move outward by 1.94 m on average,
+followers reposition by 0.73 m RMS, and 46 different relay-core sets certify
+the path. The network stays connected, minimum CP prediction is 18, continuous
+global r >= 10 is certified, and no body overlaps occur in this trial.
+Leader goals and pair avoidance remain soft. The unconstrained **REFERENCE**
+option is explicitly not an accepted plan.
+[Configuration](planning/examples/leader_follower_spread_v6.json) ·
+[Performance report](reports/trials/12-04/leader_follower_spread_v6/REPORT.md).
 
 ## V5: spread toward four directions while preserving robustness
 

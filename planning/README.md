@@ -1,5 +1,41 @@
 # Experimental SVGD + conformal GATv2 planner
 
+## V6: leader-only outward goals and adaptive relays
+
+[V6 playback](../reports/demos/V6/playback.html) distinguishes four blue leaders
+from 46 coral followers. Only leaders receive directional terminal goals.
+The runner generates a `goal_mask` with weight 1 for leaders and 0 for followers;
+the goal error is normalized over the active robots. Followers' stored goal
+coordinates are placeholders and are excluded from the goal objective and
+rendered goal markers. Goal-arrival metrics count the four leaders only.
+`goal_weight=100`, `spread_weight=0`, collision weight 1000 and control-rate
+weight 1. Followers have no independent spreading reward or fixed endpoints;
+the coupled GNN, degree, collision and motion costs can reposition them.
+
+`adaptive_robust_core=true` replaces fixed core membership. For each common
+interval-support graph, a bounded greedy search looks for a sufficiently large
+clique and verifies r-neighbor growth to all robots. Every accepted certificate
+uses the same continuous SI proof as V5; the search may conservatively reject a
+robust graph it cannot certify. Chosen clique IDs can differ between intervals.
+Results record these IDs and the number of distinct core sets. Both fixed and
+adaptive certificates require obstacle-free SI motion. CP filtering remains on
+and uses the global graph classifier. No leader-relative strong-r value or CBF
+controller is substituted for that metric.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
+  --scenario planning/examples/leader_follower_spread_v6.json \
+  --output reports/trials/local/leader_follower_v6
+.venv/bin/python -m planning.publish_corridor \
+  --input reports/trials/local/leader_follower_v6 \
+  --results svgd reference --html-only
+```
+
+This is a one-shot 16 s plan, with 40 particles and 8 SVGD updates. Start a local
+server as described in the main README and open
+`http://localhost:8080/reports/trials/local/leader_follower_v6/playback.html`.
+[Recorded performance](../reports/trials/12-04/leader_follower_spread_v6/REPORT.md).
+
 ## V5: four-direction dispersion with continuous robustness certification
 
 [Interactive V5](../reports/demos/V5/playback.html) includes a constrained SVGD
