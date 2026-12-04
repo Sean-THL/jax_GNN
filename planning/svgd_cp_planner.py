@@ -65,6 +65,8 @@ class PlannerConfig:
     control_rate_weight: float = 0.0  # SI velocity changes; DI acceleration changes
     spread_weight: float = 0.0  # reward terminal variance about the swarm centroid
     robust_core: tuple = ()  # optional clique-growth certificate, obstacle-free SI only
+    adaptive_robust_core: bool = False  # choose the certifying clique per SI interval
+    goal_mask: tuple = ()  # optional nonnegative per-robot goal weights
     robot_radius: float | None = None  # metres; None for historical point-only scenarios
     collision_filter: bool = False  # robot separation is a soft cost by default
 
@@ -279,9 +281,14 @@ def _smooth_cost_single(waypoints, start, goal, config: PlannerConfig):
         soft_edges=soft_edges*visibility(path,config.circular_obstacles,True,config.visibility_temperature,config.rectangular_obstacles)
     soft_degree = (soft_edges * off_diagonal).sum(axis=-1)
     degree_shortfall = jnp.maximum(config.required_robustness - soft_degree[1:], 0.0)
+    goal_error=(waypoints[-1]-goal)**2
+    if config.goal_mask:
+        mask=jnp.asarray(config.goal_mask)
+        goal_error=jnp.sum(goal_error*mask[:,None])/(2*jnp.sum(mask))
+    else:goal_error=jnp.mean(goal_error)
     return (
         obstacle_cost(path,config)
-        + config.goal_weight * jnp.mean((waypoints[-1] - goal) ** 2)
+        + config.goal_weight * goal_error
         + config.path_weight * jnp.mean(step_squared)
         + config.collision_weight * collision
         + config.speed_weight * jnp.mean(jnp.maximum(step_length - config.maximum_step, 0.0) ** 2)
@@ -333,6 +340,8 @@ def plan(
     record_particles: bool = False,
 ):
     """Return the cheapest CP-passing candidate, or (None, report) if none pass."""
+    if (config.robust_core or config.adaptive_robust_core) and config.dynamics!='single_integrator':
+        raise ValueError('continuous graph-growth certification requires single_integrator dynamics')
     if config.dynamics == "double_integrator":
         from planning.double_integrator_planner import plan_double_integrator
         return plan_double_integrator(start, goal, initial_particles, scorer, config,

@@ -72,8 +72,12 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
         raise ValueError('control_rate_weight must be finite and nonnegative')
     if not np.isfinite(config.spread_weight) or config.spread_weight<0:
         raise ValueError('spread_weight must be finite and nonnegative')
-    if config.robust_core and (not single or config.circular_obstacles or config.rectangular_obstacles):
+    if (config.robust_core or config.adaptive_robust_core) and (not single or config.circular_obstacles or config.rectangular_obstacles):
         raise ValueError('robust_core certification requires obstacle-free single-integrator dynamics')
+    if config.goal_mask:
+        mask=np.asarray(config.goal_mask)
+        if mask.shape!=(len(start),) or not np.isfinite(mask).all() or (mask<0).any() or mask.sum()<=0:
+            raise ValueError('goal_mask must have one nonnegative finite weight per robot and a positive sum')
     for circle in config.circular_obstacles:
         if len(circle)!=3 or not np.isfinite(circle).all() or circle[2]<=0:
             raise ValueError('circular obstacles require finite (cx,cy,radius>0)')
@@ -188,7 +192,7 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
                     reason='insufficient_hard_graph'
                     rejection_reasons[reason]=rejection_reasons.get(reason,0)+1
                     continue
-            if config.robust_core:
+            if config.robust_core or config.adaptive_robust_core:
                 from planning.robust_growth import trajectory_certificate
                 if not trajectory_certificate(start,np.asarray(p[index]),config)['passes']:
                     reason='robust_growth_certificate'
