@@ -24,15 +24,23 @@ async function mountScene(){
   const sphere=new T.SphereGeometry(.038,12,8),rotor=new T.TorusGeometry(.021,.004,5,12),arm=new T.BoxGeometry(.15,.009,.009);
   const metal=new T.MeshStandardMaterial({color:0x334155,metalness:.5,roughness:.3});
   const red=new T.MeshStandardMaterial({color:0xc42e47,emissive:0x4b0b16,emissiveIntensity:.12,roughness:.4});
+  const leaderBlue=red.clone();leaderBlue.color.set(0x2878c8);leaderBlue.emissive.set(0x092543);
   const rotorMat=new T.MeshStandardMaterial({color:0xb83850,emissive:0x47101d,emissiveIntensity:.10});
   function textSprite(text,color='#34465d',size=.27){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='600 40px system-ui';g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#ffffff';g.lineWidth=5;g.strokeText(text,64,32);g.fillStyle=color;g.fillText(text,64,32);const texture=new T.CanvasTexture(c),m=new T.SpriteMaterial({map:texture,transparent:true,depthTest:false});const sprite=new T.Sprite(m);sprite.scale.set(size,size/2,1);return sprite;}
-  function disposeGroup(group){group.traverse(o=>{if(o.geometry&&!([sphere,rotor,arm].includes(o.geometry)))o.geometry.dispose();if(o.material&&!([metal,red,rotorMat].includes(o.material))){if(o.material.map)o.material.map.dispose();o.material.dispose();}});group.clear();}
+  function disposeGroup(group){group.traverse(o=>{if(o.geometry&&!([sphere,rotor,arm].includes(o.geometry)))o.geometry.dispose();if(o.material&&!([metal,red,rotorMat,leaderBlue].includes(o.material))){if(o.material.map)o.material.map.dispose();o.material.dispose();}});group.clear();}
   function center(s){return s.p.reduce((sum,p)=>sum.add(new T.Vector3(p[0],0,-p[1])),new T.Vector3()).divideScalar(s.p.length);}
+  function fitSwarm(s,c){
+   if(!data.visualization?.fit_swarm||$('camera').value!=='group')return;
+   const radius=Math.max(...s.p.map(p=>Math.hypot(p[0]-c.x,-p[1]-c.z)))+.2;
+   const distance=Math.max(4.8,1.25*radius/Math.sin(camera.fov*Math.PI/360));
+   const offset=camera.position.clone().sub(orbit.target).normalize().multiplyScalar(distance);
+   orbit.target.copy(c);camera.position.copy(c).add(offset);
+  }
   function resetCamera(){const s=state(),mode=$('camera').value;previousCenter=center(s);orbit.enabled=mode!=='fpv';
    if(mode==='overview'){orbit.target.set(0,0,0);camera.position.set(...(data.visualization?.overview_position||[2,16,19]));}
    else if(mode==='passage'){orbit.target.set(0,0,0);camera.position.set(3.3,5.8,6.5);}
    else{const c=previousCenter;orbit.target.copy(c);camera.position.copy(c).add(new T.Vector3(2.0,3.4,4.2));}
-   orbit.update();lastKey='';
+   fitSwarm(s,previousCenter);orbit.update();lastKey='';
   }
   function rebuild(){disposeGroup(staticGroup);disposeGroup(moving);drones=[];labels=[];trails=[];arrows=[];headings=data.start.map(()=>new T.Vector3(1,0,0));links=null;
    data.config.rectangular_obstacles.forEach(b=>{const m=new T.Mesh(new T.BoxGeometry(b[2]-b[0],.45,b[3]-b[1]),new T.MeshStandardMaterial({color:0xb6c2d0,roughness:.5,transparent:true,opacity:.78}));m.position.set((b[0]+b[2])/2,.225,-(b[1]+b[3])/2);m.userData.kind='wall';m.castShadow=true;m.receiveShadow=true;staticGroup.add(m);const outline=new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:0x8f9eaf,transparent:true,opacity:.45}));outline.position.copy(m.position);staticGroup.add(outline);});
@@ -43,16 +51,16 @@ async function mountScene(){
    }
    const bounds=data.config.workspace_bounds;
    const boundary=new T.LineLoop(new T.BufferGeometry().setFromPoints([[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(p=>new T.Vector3(p[0],.02,-p[1]))),new T.LineBasicMaterial({color:0xa0afbf,transparent:true,opacity:.5}));staticGroup.add(boundary);
-   data.goal.forEach((p,i)=>{const ring=new T.Mesh(new T.RingGeometry(.065,.095,24),new T.MeshBasicMaterial({color:0x25845f,side:T.DoubleSide,transparent:true,opacity:.75}));ring.rotation.x=-Math.PI/2;ring.position.set(p[0],.015,-p[1]);staticGroup.add(ring);const id=textSprite(String(i+1),'#236b51',.2);id.position.set(p[0],.11,-p[1]);id.userData.goal=true;staticGroup.add(id);});
-   data.start.forEach((p,i)=>{const drone=new T.Group();const body=new T.Mesh(sphere,red);body.scale.set(1.1,.6,1.1);body.castShadow=true;drone.add(body);const led=new T.Mesh(new T.TorusGeometry(.079,.003,5,24),new T.MeshBasicMaterial({color:0xce4059,toneMapped:false}));led.rotation.x=Math.PI/2;drone.add(led);
+   data.goal.forEach((p,i)=>{if(data.task?.leader_indices&&!data.task.leader_indices.includes(i))return;const ring=new T.Mesh(new T.RingGeometry(.065,.095,24),new T.MeshBasicMaterial({color:0x25845f,side:T.DoubleSide,transparent:true,opacity:.75}));ring.rotation.x=-Math.PI/2;ring.position.set(p[0],.015,-p[1]);staticGroup.add(ring);const leaderOrdinal=data.task?.leader_indices?.indexOf(i);const id=textSprite(leaderOrdinal>=0?['E','N','W','S'][leaderOrdinal]:String(i+1),'#236b51',.2);id.position.set(p[0],.11,-p[1]);id.userData.goal=true;id.userData.leaderGoal=leaderOrdinal>=0;staticGroup.add(id);});
+   data.start.forEach((p,i)=>{const isLeader=!!data.task?.leader_indices?.includes(i);const drone=new T.Group();const body=new T.Mesh(sphere,isLeader?leaderBlue:red);body.scale.set(1.1,.6,1.1);body.castShadow=true;drone.add(body);const led=new T.Mesh(new T.TorusGeometry(.079,.003,5,24),new T.MeshBasicMaterial({color:0xce4059,toneMapped:false}));led.rotation.x=Math.PI/2;drone.add(led);
     for(const angle of [Math.PI/4,-Math.PI/4]){const bar=new T.Mesh(arm,metal);bar.rotation.y=angle;bar.castShadow=true;drone.add(bar);}
     for(const x of [-.052,.052])for(const z of [-.052,.052]){const r=new T.Mesh(rotor,rotorMat);r.rotation.x=Math.PI/2;r.position.set(x,.009,z);drone.add(r);}
     const dot=new T.Mesh(new T.SphereGeometry(.012,8,6),new T.MeshBasicMaterial({color:0xf0b8be}));dot.position.set(.052,.012,0);drone.add(dot);
-    const id=textSprite(String(i+1));id.position.y=.19;drone.add(id);labels.push(id);
+    const id=textSprite(isLeader?['E','N','W','S'][data.task.leader_indices.indexOf(i)]:String(i+1),isLeader?'#2265a7':'#34465d');id.position.y=.19;drone.add(id);labels.push(id);
     const radiusRing=new T.Mesh(new T.RingGeometry(data.config.robot_radius-.004,data.config.robot_radius+.004,24),new T.MeshBasicMaterial({color:0xb85466,transparent:true,opacity:.12,side:T.DoubleSide}));radiusRing.rotation.x=-Math.PI/2;radiusRing.position.y=-.195;drone.add(radiusRing);
     moving.add(drone);drones.push(drone);
     const persistent=!!data.visualization?.persistent_paths;
-    const color=data.task?.group_ids?new T.Color([0x3973ad,0xbf7b28,0x8b55a3,0x238579][data.task.group_ids[i]]):(persistent?new T.Color().setHSL((.56+i*.61803398875)%1,.58,.27):new T.Color(0xb84a61));
+    const color=data.task?.leader_indices?(isLeader?new T.Color([0x3973ad,0xbf7b28,0x8b55a3,0x238579][data.task.leader_indices.indexOf(i)]):new T.Color(0x879da9)):(data.task?.group_ids?new T.Color([0x3973ad,0xbf7b28,0x8b55a3,0x238579][data.task.group_ids[i]]):(persistent?new T.Color().setHSL((.56+i*.61803398875)%1,.58,.27):new T.Color(0xb84a61)));
     const geometry=new T.BufferGeometry();
     if(persistent){geometry.setFromPoints(data.path.map(p=>new T.Vector3(p[i][0],.21,-p[i][1])));geometry.setDrawRange(0,0);}
     const trail=new T.Line(geometry,new T.LineBasicMaterial({color,transparent:true,opacity:persistent?.70:.24}));trail.userData.interpolatedIndex=null;moving.add(trail);trails.push(trail);
@@ -61,9 +69,10 @@ async function mountScene(){
   }
   function render(s){const mode=$('camera').value,centroid=center(s),follow=$('follow').checked;document.body.classList.toggle('fpv',mode==='fpv');
    if(mode==='group'&&!follow){if(previousCenter){const delta=centroid.clone().sub(previousCenter);camera.position.add(delta);orbit.target.add(delta);}previousCenter=centroid;}
-   drones.forEach((drone,i)=>{const p=s.p[i],v=s.u[i];drone.position.set(p[0],.21,-p[1]);if(Math.hypot(...v)>.015)headings[i].set(v[0],0,-v[1]).normalize();drone.rotation.y=Math.atan2(-headings[i].z,headings[i].x);drone.visible=!(mode==='fpv'&&i===Math.max(focus,0));labels[i].visible=$('ids').checked||focus===i;
+   if(mode==='group'&&!follow)fitSwarm(s,centroid);
+   drones.forEach((drone,i)=>{const p=s.p[i],v=s.u[i];drone.position.set(p[0],.21,-p[1]);if(Math.hypot(...v)>.015)headings[i].set(v[0],0,-v[1]).normalize();drone.rotation.y=Math.atan2(-headings[i].z,headings[i].x);drone.visible=!(mode==='fpv'&&i===Math.max(focus,0));labels[i].visible=$('ids').checked||focus===i||!!data.task?.leader_indices?.includes(i);
     const arrow=arrows[i];arrow.visible=$('arrows').checked;arrow.position.copy(drone.position);arrow.setDirection(headings[i]);arrow.setLength(Math.max(.05,Math.hypot(...v)*.22),.06,.03);
-   });staticGroup.children.forEach(o=>{if(o.userData.goal)o.visible=$('ids').checked;});
+   });staticGroup.children.forEach(o=>{if(o.userData.goal)o.visible=$('ids').checked||o.userData.leaderGoal;});
    const dynamicKey=`${s.i}/${focus}/${$('links').checked}/${$('trails').checked}`;
    if(dynamicKey!==lastKey){lastKey=dynamicKey;if(links){moving.remove(links);links.geometry.dispose();links.material.dispose();links=null;}
     if($('links').checked){const pts=[];data.graphs.edges[s.i].forEach(([a,b])=>{if(focus>=0&&focus!==a&&focus!==b)return;[a,b].forEach(i=>pts.push(new T.Vector3(s.p[i][0],.21,-s.p[i][1])));});links=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0xa7b3c1,transparent:true,opacity:.5,dashSize:.07,gapSize:.07}));links.computeLineDistances();moving.add(links);}
@@ -73,7 +82,7 @@ async function mountScene(){
    trails.forEach((line,i)=>{
     const attr=line.geometry.attributes.position;
     if(data.visualization?.persistent_paths){
-     line.visible=$('trails').checked;line.material.opacity=focus<0?.70:focus===i?.98:.10;
+     line.visible=$('trails').checked;line.material.opacity=focus<0?(data.task?.leader_indices&&!data.task.leader_indices.includes(i)?.35:.70):focus===i?.98:.10;
      if(line.userData.interpolatedIndex!==null){const k=line.userData.interpolatedIndex,p=data.path[k][i];attr.setXYZ(k,p[0],.21,-p[1]);}
      const k=Math.min(s.i+1,data.path.length-1),p=drones[i].position;
      attr.setXYZ(k,p.x,p.y,p.z);attr.needsUpdate=true;line.userData.interpolatedIndex=k;line.geometry.setDrawRange(0,Math.min(s.i+2,data.path.length));
