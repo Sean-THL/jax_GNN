@@ -5,6 +5,10 @@ GNN estimates graph robustness, conformal prediction (CP) supplies a calibrated
 lower-bound rule, and SVGD or MPPI searches candidate control sequences. A final
 hard-graph filter selects the lowest-cost candidate that passes the checks.
 
+[Project overview report — PDF](reports/project_overview/2026-12-05/GNN_CP_MULTI_ROBOT_PROJECT_OVERVIEW.pdf)
+· [Self-contained HTML](reports/project_overview/2026-12-05/GNN_CP_MULTI_ROBOT_PROJECT_OVERVIEW.html)
+explains the full pipeline, training, CP, dynamics, costs, optimizers and acceptance checks.
+
 ## Watch the demonstrations
 
 Click a preview to open the MP4 video.
