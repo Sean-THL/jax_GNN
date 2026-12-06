@@ -141,10 +141,10 @@ def make_chart(records, out):
         ax.yaxis.set_major_locator(MaxNLocator(4))
         ax.bar_label(bars,labels=[f"{v:.2f}" for v in vals],padding=3,fontsize=8)
         ax.tick_params(axis="x",labelsize=8)
-    fig.savefig(out/"v5_dispersion_comparison.svg")
     fig.savefig(out/"v5_dispersion_comparison.png",dpi=180)
     stream=io.StringIO();fig.savefig(stream,format="svg");plt.close(fig)
-    svg=stream.getvalue()
+    svg="\n".join(line.rstrip() for line in stream.getvalue().splitlines())+"\n"
+    (out/"v5_dispersion_comparison.svg").write_text(svg)
     return svg[svg.index("<svg"):]
 
 
@@ -538,6 +538,7 @@ python3 -m http.server 8080 --bind 127.0.0.1</pre>
     <body><main><nav class="screen-nav">Project overview · <a href="#section-1">Pipeline</a> ·
     <a href="#section-5">Costs</a> · <a href="#section-8">Results</a> ·
     <a href="#section-10">Run commands</a></nav>{''.join(pages)}</main></body></html>"""
+    html="\n".join(line.rstrip() for line in html.splitlines())+"\n"
     target=output/(STEM+".html");target.write_text(html)
     manifest={
         "generated_for_date":DATE, "code_snapshot":revision,
