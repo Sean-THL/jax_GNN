@@ -1233,3 +1233,18 @@ figures, 600 dpi PNGs, and 1920×1080 videos. A waiting candidate that differs
 from the selected plan is labeled independently; rejected diagnostics are
 never shown as accepted plans. Historical studies require their original
 explicit settings when rerun because the active runner defaults have changed.
+
+### V7: equal-agent outward coverage
+
+The independent `outward_coverage.py` task and `run_outward_coverage.py` runner
+give every robot the same shared-target coverage objective. Existing spread
+tasks remain available. Edit `examples/outward_coverage_v7.json` to change
+coverage weights, target regions or the planning budget.
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_outward_coverage \
+  --scenario planning/examples/outward_coverage_v7.json \
+  --output reports/trials/12-07/outward_coverage_v7
+```
+
+[Measured results, objective and animation commands](../reports/trials/12-07/outward_coverage_v7/REPORT.md).

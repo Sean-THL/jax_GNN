@@ -65,6 +65,7 @@ run only the server command. Leave that terminal running, then open:
 - **V4:** http://localhost:8080/reports/demos/V4/playback.html
 - **V5:** http://localhost:8080/reports/demos/V5/playback.html
 - **V6:** http://localhost:8080/reports/demos/V6/playback.html
+- **V7:** http://localhost:8080/reports/demos/V7/playback.html
 
 Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
 control communication links, robot IDs, flight paths and expanded metrics.
@@ -84,6 +85,21 @@ https://sean-thl.github.io/jax_GNN/reports/demos/ . V4 will be at
 https://sean-thl.github.io/jax_GNN/reports/demos/V4/playback.html .
 These addresses require Pages to be enabled; pushing files alone does not
 activate hosting. Visitors need only a browser, not a terminal or GPU.
+
+## V7: every drone seeks outward coverage
+
+[Open V7](reports/demos/V7/playback.html) · [Watch V7](reports/demos/V7/svgd_v7.mp4).
+All 50 robots share the same outward objective and four soft target regions.
+There are no assigned leaders, followers or per-robot destinations. Crowding,
+centering and target-balance costs encourage spreading across the four directions.
+SI dynamics, R = 3 m, global r = 10 checks and soft pair avoidance remain active.
+
+In this CUDA run, 50/50 robots gain over 0.1 m in radius;
+hull area grows from 4.81 to 13.21 m².
+The selected path has continuous certified r ≥ 10 and
+1 measured body-overlap pairs. V1–V6 remain preserved.
+[New configuration](planning/examples/outward_coverage_v7.json) ·
+[Objective, results and run commands](reports/trials/12-07/outward_coverage_v7/REPORT.md).
 
 ## V6: leaders pull outward, followers rearrange
 
