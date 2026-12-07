@@ -18,7 +18,7 @@ def bounded_value_and_grad(objective):
     return jax.jit(lambda controls: jax.lax.map(jax.value_and_grad(objective), controls, batch_size=8))
 
 
-def control_objective(u,start,goal,config):
+def control_objective(u,start,goal,config,task_cost=None):
     """Evaluate base costs using the same dynamics used to simulate candidates."""
     p,v=(rollout_single_integrator(u,start,config.sampling_time) if config.dynamics=='single_integrator'
          else rollout(u,start,jnp.asarray(config.initial_velocity),config.sampling_time))
@@ -30,11 +30,15 @@ def control_objective(u,start,goal,config):
     return (_smooth_cost_single(p,start,goal,replace(config,speed_weight=0.))
         +config.speed_weight*jnp.mean(jnp.maximum(speed-config.maximum_speed,0.)**2)
         +config.terminal_velocity_weight*jnp.mean((v[-1]-jnp.asarray(config.goal_velocity))**2)
-        +config.control_weight*jnp.mean(u*u)+rate_cost+spread_cost)
+        +config.control_weight*jnp.mean(u*u)+rate_cost+spread_cost
+        +(task_cost(p) if task_cost is not None else 0.))
 
 
-def plan_control_integrator(start, goal, initial_controls, scorer, config, iterations, seed=42, record_particles=False, compare_cp_only=False, record_split=False, record_waiting=False, optimizer="svgd", mppi_noise=.15, mppi_temperature=1., checkpoint_path=None):
+def plan_control_integrator(start, goal, initial_controls, scorer, config, iterations, seed=42, record_particles=False, compare_cp_only=False, record_split=False, record_waiting=False, optimizer="svgd", mppi_noise=.15, mppi_temperature=1., checkpoint_path=None, task_cost=None, task_signature=None):
     solve_started=perf_counter();previous_elapsed=0.
+    if task_cost is not None and not callable(task_cost):raise ValueError('task_cost must be callable')
+    if checkpoint_path and task_cost is not None and not task_signature:
+        raise ValueError('checkpointed custom task_cost requires a task_signature')
     if optimizer not in ("svgd","mppi"):raise ValueError("optimizer must be svgd or mppi")
     if optimizer=='mppi' and (not np.isfinite(mppi_noise) or mppi_noise<0 or not np.isfinite(mppi_temperature) or mppi_temperature<=0):
         raise ValueError('MPPI noise must be nonnegative and temperature positive, both finite')
@@ -96,7 +100,7 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
                jax.jit(lambda u: project_accelerations(u, config.maximum_acceleration)))
     controls = np.asarray(project(controls), dtype=np.float64)
     def objective(u):
-        return control_objective(u,start,goal,config)
+        return control_objective(u,start,goal,config,task_cost)
     base = (bounded_value_and_grad(objective) if optimizer=="svgd" else jax.jit(lambda u:jax.lax.map(objective,u,batch_size=8)))
     learned = (make_smooth_cp_value_and_grad(scorer.model, scorer.quantile, config, differentiate=optimizer=="svgd")
                if config.cp_weight and config.cp_gradient == "autodiff" else None)
@@ -223,7 +227,7 @@ def plan_control_integrator(start, goal, initial_controls, scorer, config, itera
     import hashlib,json
     from pathlib import Path
     checkpoint=Path(checkpoint_path) if checkpoint_path else None
-    signature=json.dumps(dict(config=asdict(config),seed=seed,optimizer=optimizer,
+    signature=json.dumps(dict(config=asdict(config),seed=seed,optimizer=optimizer,task_signature=task_signature,
         mppi_noise=mppi_noise,mppi_temperature=mppi_temperature,record_particles=record_particles,
         compare_cp_only=compare_cp_only,record_split=record_split,record_waiting=record_waiting,
         source=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
