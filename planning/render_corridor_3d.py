@@ -25,7 +25,9 @@ def main():
     if a.preview:a.output.mkdir(parents=True,exist_ok=True)
     else:a.output.parent.mkdir(parents=True,exist_ok=True)
     with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
-    with tempfile.TemporaryDirectory(prefix='corridor_render_') as temp:
+    # Chrome helpers can briefly recreate profile files after the parent exits.
+    # A cleanup race must not invalidate an otherwise completed export.
+    with tempfile.TemporaryDirectory(prefix='corridor_render_',ignore_cleanup_errors=True) as temp:
         root=Path(temp);frames=a.output.resolve() if a.preview else root/'frames';frames.mkdir(exist_ok=True)
         with (root/'chrome.log').open('w') as log:
             browser=subprocess.Popen([chrome,'--headless','--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-extensions','--disable-background-networking',f'--user-data-dir={root/"profile"}',f'--remote-debugging-port={port}','--window-size=1920,1080','about:blank'],stdout=log,stderr=log)
