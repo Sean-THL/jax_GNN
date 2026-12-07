@@ -18,7 +18,7 @@ def publish(directory,video=True,html_only=False,destination=None,two_d_only=Fal
     data=[json.loads(p.read_text()) for p in paths]
     # Keep the embedded playback payload small; raw results retain all controls,
     # filter counters and proposal metadata for reproducibility.
-    keys=('start','goal','config','parameters','summary','waypoints','controls','graphs','motion','collision_metrics','visualization','field_traversal','task','dispersion','robustness_certificate')
+    keys=('start','goal','config','parameters','summary','waypoints','controls','graphs','motion','collision_metrics','visualization','field_traversal','task','dispersion','robustness_certificate','coverage_settings','coverage_cost_components')
     payload=[{k:d[k] for k in keys if k in d} for d in data]
     for compact,raw in zip(payload,data):
         if visualization:
@@ -44,25 +44,25 @@ def publish(directory,video=True,html_only=False,destination=None,two_d_only=Fal
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'pdf.fonttype':42,'svg.fonttype':'none','axes.spines.top':False,'axes.spines.right':False})
     for d in data:
         name=d['summary']['optimizer'].replace(' ','_');cfg=d['config'];dt=cfg['sampling_time']
-        path=np.concatenate((np.asarray(d['start'])[None],d['waypoints']));goal=np.asarray(d['goal'])
+        path=np.concatenate((np.asarray(d['start'])[None],d['waypoints']));goal=np.asarray(d.get('task',{}).get('coverage_targets',d['goal']))
         fig=plt.figure(figsize=(16,9),layout='constrained')
         fig.set_facecolor('#f4f6f8')
         gs=fig.add_gridspec(2,1,height_ratios=[3,1]);full=fig.add_subplot(gs[0]);chart=fig.add_subplot(gs[1])
         title=d.get('visualization',{}).get('title','Multi-robot motion')
-        fig.suptitle(f"{title} · {name.upper()} · {len(goal)} robots",fontsize=16,weight='bold')
+        fig.suptitle(f"{title} · {name.upper()} · {len(path[0])} robots",fontsize=16,weight='bold')
         plot_items=[]
-        colors=plt.colormaps['turbo'](np.linspace(.05,.95,len(goal)))
+        colors=plt.colormaps['turbo'](np.linspace(.05,.95,len(path[0])))
         for ax,bounds,title in ((full,cfg['workspace_bounds'],'Position and travelled paths'),):
             ax.set(xlim=(bounds[0],bounds[2]),ylim=(bounds[1],bounds[3]),xlabel='x (m)',ylabel='y (m)',title=title,aspect='equal')
             ax.grid(alpha=.12);ax.set_axisbelow(True)
             for x0,y0,x1,y1 in cfg['rectangular_obstacles']:ax.add_patch(Rectangle((x0,y0),x1-x0,y1-y0,facecolor='#8793a3',edgecolor='#536075',zorder=3))
             for x,y,r in cfg.get('circular_obstacles',[]):ax.add_patch(Circle((x,y),r,facecolor='#8793a3',edgecolor='#536075',zorder=3))
-            ax.scatter(goal[:,0],goal[:,1],s=18,c='#17835c',label='Assigned goals',alpha=.65)
+            ax.scatter(goal[:,0],goal[:,1],s=18,c='#17835c',label='Shared targets' if d.get('task',{}).get('coverage_targets') else 'Assigned goals',alpha=.65)
             ax.scatter(path[0,:,0],path[0,:,1],s=12,facecolors='none',edgecolors='#bf8585',alpha=.4)
             links=LineCollection([],colors='#707985',linewidths=.65,linestyles='--',alpha=.5,zorder=1);ax.add_collection(links)
             trails=LineCollection([],colors=colors,linewidths=.9,alpha=.7,zorder=2);ax.add_collection(trails)
             dots=[]
-            for i in range(len(goal)):
+            for i in range(len(path[0])):
                 dot=Circle(path[0,i],cfg['robot_radius'],facecolor='#dc4141',edgecolor='white',linewidth=.4,zorder=5);ax.add_patch(dot);dots.append(dot)
             plot_items.append((links,trails,dots))
             ax.legend(loc='upper left',frameon=False)
