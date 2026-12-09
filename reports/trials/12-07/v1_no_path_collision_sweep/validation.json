@@ -1,0 +1,101 @@
+{
+  "verified_trials": 15,
+  "paired_input_hashes_verified": true,
+  "only_collision_weight_changes_within_seed": true,
+  "continuous_pair_metrics_recomputed": true,
+  "all_goal_arrivals_verified": true,
+  "source_hashes_verified": true,
+  "previous_tests_passed": 24,
+  "trials": [
+    {
+      "seed": 42,
+      "weight": 100,
+      "maximum_rollout_residual_m": 8.754211659578025e-07,
+      "physical_overlap_pairs": 271
+    },
+    {
+      "seed": 42,
+      "weight": 300,
+      "maximum_rollout_residual_m": 8.052925760893221e-07,
+      "physical_overlap_pairs": 271
+    },
+    {
+      "seed": 42,
+      "weight": 1000,
+      "maximum_rollout_residual_m": 8.68915128648918e-07,
+      "physical_overlap_pairs": 269
+    },
+    {
+      "seed": 42,
+      "weight": 3000,
+      "maximum_rollout_residual_m": 8.227781908231278e-07,
+      "physical_overlap_pairs": 259
+    },
+    {
+      "seed": 42,
+      "weight": 10000,
+      "maximum_rollout_residual_m": 8.752754336426982e-07,
+      "physical_overlap_pairs": 262
+    },
+    {
+      "seed": 43,
+      "weight": 100,
+      "maximum_rollout_residual_m": 8.323141898358049e-07,
+      "physical_overlap_pairs": 271
+    },
+    {
+      "seed": 43,
+      "weight": 300,
+      "maximum_rollout_residual_m": 8.08596714918508e-07,
+      "physical_overlap_pairs": 272
+    },
+    {
+      "seed": 43,
+      "weight": 1000,
+      "maximum_rollout_residual_m": 8.56983447405956e-07,
+      "physical_overlap_pairs": 271
+    },
+    {
+      "seed": 43,
+      "weight": 3000,
+      "maximum_rollout_residual_m": 8.36133915171856e-07,
+      "physical_overlap_pairs": 260
+    },
+    {
+      "seed": 43,
+      "weight": 10000,
+      "maximum_rollout_residual_m": 6.932744010868018e-07,
+      "physical_overlap_pairs": 253
+    },
+    {
+      "seed": 44,
+      "weight": 100,
+      "maximum_rollout_residual_m": 7.728033317278113e-07,
+      "physical_overlap_pairs": 286
+    },
+    {
+      "seed": 44,
+      "weight": 300,
+      "maximum_rollout_residual_m": 7.077576835712307e-07,
+      "physical_overlap_pairs": 285
+    },
+    {
+      "seed": 44,
+      "weight": 1000,
+      "maximum_rollout_residual_m": 8.609136809667028e-07,
+      "physical_overlap_pairs": 284
+    },
+    {
+      "seed": 44,
+      "weight": 3000,
+      "maximum_rollout_residual_m": 9.037545193990148e-07,
+      "physical_overlap_pairs": 286
+    },
+    {
+      "seed": 44,
+      "weight": 10000,
+      "maximum_rollout_residual_m": 9.148586563867411e-07,
+      "physical_overlap_pairs": 267
+    }
+  ]
+}

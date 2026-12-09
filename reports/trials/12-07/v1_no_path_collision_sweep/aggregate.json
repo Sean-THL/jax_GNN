@@ -1,0 +1,67 @@
+[
+  {
+    "collision_weight": 100,
+    "completed": 3,
+    "requested": 3,
+    "feasible": 3,
+    "zero_body_overlap_runs": 0,
+    "mean_body_overlap_pairs": 276.0,
+    "min_body_overlap_pairs": 271,
+    "max_body_overlap_pairs": 286,
+    "mean_goal_error_m": 0.0008460293485852243,
+    "mean_arrived_robots": 50.0,
+    "mean_solving_seconds": 4425.393920289644
+  },
+  {
+    "collision_weight": 300,
+    "completed": 3,
+    "requested": 3,
+    "feasible": 3,
+    "zero_body_overlap_runs": 0,
+    "mean_body_overlap_pairs": 276.0,
+    "min_body_overlap_pairs": 271,
+    "max_body_overlap_pairs": 285,
+    "mean_goal_error_m": 0.002530778606757444,
+    "mean_arrived_robots": 50.0,
+    "mean_solving_seconds": 330.445914383318
+  },
+  {
+    "collision_weight": 1000,
+    "completed": 3,
+    "requested": 3,
+    "feasible": 3,
+    "zero_body_overlap_runs": 0,
+    "mean_body_overlap_pairs": 274.6666666666667,
+    "min_body_overlap_pairs": 269,
+    "max_body_overlap_pairs": 284,
+    "mean_goal_error_m": 0.008333620262600065,
+    "mean_arrived_robots": 50.0,
+    "mean_solving_seconds": 366.01304583166103
+  },
+  {
+    "collision_weight": 3000,
+    "completed": 3,
+    "requested": 3,
+    "feasible": 3,
+    "zero_body_overlap_runs": 0,
+    "mean_body_overlap_pairs": 268.3333333333333,
+    "min_body_overlap_pairs": 259,
+    "max_body_overlap_pairs": 286,
+    "mean_goal_error_m": 0.024930978295285195,
+    "mean_arrived_robots": 50.0,
+    "mean_solving_seconds": 399.9634148606371
+  },
+  {
+    "collision_weight": 10000,
+    "completed": 3,
+    "requested": 3,
+    "feasible": 3,
+    "zero_body_overlap_runs": 0,
+    "mean_body_overlap_pairs": 260.6666666666667,
+    "min_body_overlap_pairs": 253,
+    "max_body_overlap_pairs": 267,
+    "mean_goal_error_m": 0.04321836844125895,
+    "mean_arrived_robots": 50.0,
+    "mean_solving_seconds": 442.0975125613234
+  }
+]

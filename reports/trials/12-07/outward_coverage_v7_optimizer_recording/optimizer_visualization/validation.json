@@ -1,0 +1,35 @@
+{
+  "recorded_shape": [
+    9,
+    40,
+    320,
+    50,
+    2
+  ],
+  "selected_population": 8,
+  "selected_particle": 4,
+  "selected_path_maximum_residual_m": 0.0,
+  "relevant_tests_passed": 13,
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 20,
+    "frames": 360,
+    "duration_seconds": 18,
+    "full_decode_errors": 0,
+    "start_final_mean_rgb_difference": 4.0652896733539094
+  },
+  "vector_comparison": {
+    "svg_renderer": "Chrome",
+    "pdf_renderer": "Poppler",
+    "dimensions": [
+      1600,
+      900
+    ],
+    "mean_absolute_rgb_difference": 0.709957638888889
+  },
+  "source_sha256": {
+    "planning/run_outward_coverage.py": "c539f5e55f16bb29b43b3e7874b48bfc26255b8d04e267a3883d27c512912e80",
+    "planning/visualize_optimizer_updates.py": "7a9439c456793644e59ac6e0db53b36ab102a89119c3881f607ef9fed09cbc90"
+  }
+}

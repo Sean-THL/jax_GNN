@@ -1,0 +1,43 @@
+{
+  "scenario": "planning/examples/v1_no_path_collision_sweep.json",
+  "weights": [
+    100,
+    300,
+    1000,
+    3000,
+    10000
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "experiment": {
+    "robots": 50,
+    "particles": 100,
+    "iterations": 10,
+    "steps": 320,
+    "sampling_time": 0.05,
+    "required_robustness": 10,
+    "corridor_width": 0.8,
+    "seed": 42,
+    "mppi_noise": 0.08,
+    "mppi_temperature": 1.0,
+    "motion_mode": "flow"
+  },
+  "provenance": {
+    "source_sha256": {
+      "planning/corridor.py": "cda2693686199cd64fbc013b9cf870b38cc17187d5888c24a0b2b5911ace089f",
+      "planning/control_integrator_planner.py": "50473935a2f5a4aa8d8618343972297883f849aaf600972b7f335efe3cf1b8c4",
+      "planning/svgd_cp_planner.py": "6c1825db437f947cea931308db425c8743ded8b8ed7830ece68822180ab142fc",
+      "planning/connectivity.py": "afd410436ef430730b333ad30647bebec38c21342907db8b5805435a43a33e38",
+      "planning/obstacles.py": "84623da745314fed321891bb37931cb26e24c4212195a7ca6f21174cacf746db",
+      "planning/rectangles.py": "0772ba3e3830ae4c9f4097d66a9b17828a7c6c6a8ff8a8bae9219f0f45ecddae",
+      "planning/collision_metrics.py": "b8f10463a0e8b83ebcaeecce080819daa28c837abe21a3d6e1fe808a8f342f47",
+      "planning/run_corridor_collision_sweep.py": "bab243f14480d0466545e801c2c39d86f9031865791787eafde3e7b5ada8b5ed"
+    },
+    "scenario_sha256": "05391fba45fce731a20c9fe2635f0e92f560542d4cedf9b2076619dc7c1c0b16",
+    "checkpoint_sha256": "d68f5a7188831b67a4add6b26cd38d091a62697d0b78ee26398a6fdde2344855",
+    "calibration_sha256": "81c9db89e3420dda33a43b81d9d371c415dac1f7fe454d05460eb8170bb53357"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "svg_renderer": "Chrome",
+  "pdf_renderer": "Poppler",
+  "dimensions": [
+    1600,
+    900
+  ],
+  "mean_absolute_rgb_difference": 0.709957638888889
+}

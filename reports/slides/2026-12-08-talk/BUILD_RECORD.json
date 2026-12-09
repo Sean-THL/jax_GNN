@@ -1,0 +1,51 @@
+{
+  "format": "Editable Quarto/Reveal.js research talk",
+  "slides": 28,
+  "suggested_duration_seconds": 1118,
+  "suggested_duration": "18:38",
+  "speaker_notes_words": 2435,
+  "default_mode": "talk; pauses at slide boundaries",
+  "quarto_version": "1.11.9",
+  "browser": "Headless Chrome",
+  "clock_samples": 559,
+  "verification": {
+    "talkBoundary": {
+      "slide": "title",
+      "state": "paused",
+      "elapsed": 7.999
+    },
+    "timedBoundary": {
+      "slide": "roadmap",
+      "state": "playing"
+    },
+    "paused": "paused",
+    "resumed": "playing",
+    "video": {
+      "time": 0.652793,
+      "ready": 4,
+      "error": null
+    },
+    "endState": {
+      "state": "ended",
+      "slide": "discussion",
+      "elapsed": 1118
+    },
+    "replay": "title",
+    "recordMode": {
+      "mode": "Timed mode",
+      "state": "playing"
+    },
+    "externalRequests": [],
+    "errors": []
+  },
+  "preserved_previous_deck_files": 214,
+  "sha256": {
+    "content/deck.json": "0cf524e1f0b3b8d8cce9810fcc6c65e0bbac8960bfffddba5d84875a23093add",
+    "SPEAKER_NOTES.md": "c0bbd6ae93d18e4da09ad8ea0b2b2c46f9adb47ca5bd923b732d5e0500a85d6b",
+    "shared/theme.css": "974444f8ab7804c8ae9e4697d9b52e22fd3ce3f614b693193b59b4cd2193c7c6",
+    "shared/timeline.js": "678cc8b894c147c0ae58c060de40860f08f92e0d22886345f68573e0b27f2e44",
+    "dist/quarto/slides.html": "d9605e9a2a56b8bc6b7bffa88b7c9f89f98b586bd00089c30d8ecc9b2aa2f85d",
+    "assets/manifest.json": "1d0a90525075031ac4f510ca1fd8dc10ce23fba028ed8c545d60286fb71306e8"
+  },
+  "limitations": "No in-app browser surface was available; rendering and interaction checks used dedicated headless Chrome. No full-deck MP4 or PowerPoint conversion was requested."
+}

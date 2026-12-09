@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--output',type=Path,default=Path('reports/trials/12-07/outward_coverage_v7'))
     parser.add_argument('--particles',type=int);parser.add_argument('--iterations',type=int)
     parser.add_argument('--optimizers',nargs='+',choices=['svgd','mppi'])
+    parser.add_argument('--record-particles',action='store_true',help='Save every evaluated population for optimizer visualization; disables restart checkpoints')
     args=parser.parse_args();setup=json.loads(args.scenario.read_text());exp=dict(setup['experiment'])
     if args.particles is not None:exp['particles']=args.particles
     if args.iterations is not None:exp['iterations']=args.iterations
@@ -48,6 +49,7 @@ def main():
     task_cost=lambda p:outward_coverage.trajectory_cost(p,settings)
     parameters=dict(exp,scenario=str(args.scenario),output=str(args.output),optimizers=methods,motion_mode='coverage',
         scenario_sha256=hashlib.sha256(args.scenario.read_bytes()).hexdigest(),scorer_signature=scorer.checkpoint_signature)
+    if args.record_particles:parameters['record_particles']=True
     rows=[]
     for method in methods:
         filename=args.output/f'{method}.json'
@@ -56,10 +58,17 @@ def main():
             if (prior['parameters']!=parameters or prior['coverage_settings']!=json.loads(json.dumps(asdict(settings)))
                     or prior['config']!=json.loads(json.dumps(asdict(cfg))) or prior['task_signature']!=signature):
                 raise ValueError('saved settings differ; use a new output directory')
+            if args.record_particles and not (args.output/f'{method}_populations.npz').is_file():
+                raise ValueError('recorded populations missing; use a new output directory')
             rows.append(prior['summary']);continue
         selected,report=plan_control_integrator(start,goal,controls.copy(),scorer,cfg,exp['iterations'],exp['seed'],
             optimizer=method,mppi_noise=exp.get('mppi_noise',.08),mppi_temperature=exp.get('mppi_temperature',1.),
-            checkpoint_path=args.output/f'{method}_restart.npz',task_cost=task_cost,task_signature=signature)
+            checkpoint_path=None if args.record_particles else args.output/f'{method}_restart.npz',
+            record_particles=args.record_particles,task_cost=task_cost,task_signature=signature)
+        if args.record_particles:
+            arrays={key:report.pop(key) for key in ('particle_snapshots','population_costs','population_bounds')}
+            np.savez_compressed(args.output/f'{method}_populations.npz',start=start,
+                selected=np.asarray(selected) if selected is not None else np.empty((0,*start.shape)),**arrays)
         diagnostic=report.pop('diagnostic_candidate')
         p=np.asarray(selected if selected is not None else diagnostic['positions'] if diagnostic else start+cfg.sampling_time*np.cumsum(controls[0],axis=0))
         u=np.asarray(report['controls'] if selected is not None else diagnostic['controls'] if diagnostic else controls[0])

@@ -1,0 +1,22 @@
+[
+  {
+    "figure": "connectivity",
+    "source": "planning/connectivity.py::smooth_adjacency / hard_adjacency; direct equation evaluation",
+    "editable": "connectivity.editable.svg"
+  },
+  {
+    "figure": "collision-penalty",
+    "source": "planning/svgd_cp_planner.py::_smooth_cost_single; per-pair term before aggregation",
+    "editable": "collision-penalty.editable.svg"
+  },
+  {
+    "figure": "collision-weight-results",
+    "source": "reports/trials/12-07/v1_no_path_collision_sweep/summary.json; all 15 matched trials; count axis is zoomed",
+    "editable": "collision-weight-results.editable.svg"
+  },
+  {
+    "figure": "corridor-packing",
+    "source": "Matched seed 42 selected paths, t=8.0 s; physical disks r=0.10 m; recent 1 s path trails; red marks robots in any instantaneous overlap",
+    "editable": "corridor-packing.editable.svg"
+  }
+]

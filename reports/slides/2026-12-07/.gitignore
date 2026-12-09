@@ -1,0 +1,5 @@
+node_modules/
+quarto/
+dist/
+.work/
+exports/

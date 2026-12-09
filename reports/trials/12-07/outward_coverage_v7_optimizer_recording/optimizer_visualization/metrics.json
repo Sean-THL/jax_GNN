@@ -1,0 +1,59 @@
+{
+  "tracked_particle": 4,
+  "focused_robot": 38,
+  "populations": 9,
+  "tracked_cost": [
+    2173.9220790863037,
+    2141.1870193481445,
+    2110.1241703033447,
+    2080.8368244171143,
+    2052.457344055176,
+    2023.2355766296387,
+    1993.1951332092285,
+    1963.147361755371,
+    1934.5327911376953
+  ],
+  "tracked_cp": [
+    21,
+    20,
+    20,
+    19,
+    18,
+    18,
+    18,
+    17,
+    16
+  ],
+  "tracked_filter_pass": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "incumbent_cost": [
+    2156.7049865722656,
+    2090.029769897461,
+    2028.7129821777344,
+    2028.7129821777344,
+    2028.7129821777344,
+    2023.2355766296387,
+    1993.1951332092285,
+    1963.147361755371,
+    1934.5327911376953
+  ],
+  "maximum_recorded_waypoint_shift_m": 0.4289131996855126,
+  "mean_endpoint_shift_m": 0.30311792329519666,
+  "frames_per_update": 40,
+  "fps": 20,
+  "video_duration_seconds": 18.0,
+  "interpolation": "none",
+  "input_sha256": {
+    "svgd.json": "02b8860d5a247efa42a9b93b8d1a84c40b9a1ea92ff7ed493c627b995da34138",
+    "svgd_populations.npz": "84b2e367c00859889fd79adc2544002b24215de0f1ca9dc12c84b6db200efeee"
+  }
+}

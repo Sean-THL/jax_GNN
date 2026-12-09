@@ -1,0 +1,156 @@
+{
+  "clips": [
+    {
+      "id": "corridor",
+      "source": "reports/slides/2026-12-07/assets/media/corridor.mp4",
+      "sha256": "0d81d0efa3b18a7f2e4f281b515637ed39d80a45f84f07fb94b65627e71433b8",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 1220,
+            "height": 720,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "16.000000"
+        }
+      },
+      "crop": "As documented in original short-deck manifest",
+      "baked_speed": 1
+    },
+    {
+      "id": "coverage",
+      "source": "reports/slides/2026-12-07/assets/media/coverage.mp4",
+      "sha256": "9e7760030d87e43335069cd150d380140028dd391d138fbeddda443e0cc9f98d",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 1100,
+            "height": 650,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "16.000000"
+        }
+      },
+      "crop": "As documented in original short-deck manifest",
+      "baked_speed": 1
+    },
+    {
+      "id": "optimizer-team",
+      "source": "reports/trials/12-07/outward_coverage_v7_optimizer_recording/optimizer_visualization/optimizer_updates.mp4",
+      "sha256": "bd60f5cd5312cbe9f7650d894215db6f0578e7e13e2d0194761c3d98539cb85c",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 780,
+            "height": 720,
+            "r_frame_rate": "20/1"
+          }
+        ],
+        "format": {
+          "duration": "18.000000"
+        }
+      },
+      "crop": "780:720:150:190",
+      "baked_speed": 1
+    },
+    {
+      "id": "two-layer",
+      "source": "reports/slides/2026-12-07/assets/media/two-layer.mp4",
+      "sha256": "c90f1bb83475e8add026ce82465871985e0f95a515d5778cc208c9c5d192dd75",
+      "probe": {
+        "programs": [],
+        "streams": [
+          {
+            "width": 1220,
+            "height": 720,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "16.000000"
+        }
+      },
+      "crop": "As documented in original short-deck manifest",
+      "baked_speed": 1
+    }
+  ],
+  "usage": [
+    {
+      "slide": "title",
+      "clip": "two-layer",
+      "source_start": 0.0,
+      "source_end": 8.0,
+      "browser_rate": 1.0,
+      "slide_at": 0.0,
+      "slide_until": 8.0
+    },
+    {
+      "slide": "title",
+      "clip": "coverage",
+      "source_start": 0.0,
+      "source_end": 8.0,
+      "browser_rate": 1.0,
+      "slide_at": 0.0,
+      "slide_until": 8.0
+    },
+    {
+      "slide": "motivation",
+      "clip": "corridor",
+      "source_start": 0.0,
+      "source_end": 16.0,
+      "browser_rate": 1.0,
+      "slide_at": 0.0,
+      "slide_until": 16.0
+    },
+    {
+      "slide": "optimizer-recording",
+      "clip": "optimizer-team",
+      "source_start": 0.0,
+      "source_end": 18.0,
+      "browser_rate": 1.0,
+      "slide_at": 0.0,
+      "slide_until": 18.0
+    },
+    {
+      "slide": "spread-result",
+      "clip": "coverage",
+      "source_start": 0.0,
+      "source_end": 16.0,
+      "browser_rate": 1.0,
+      "slide_at": 0.0,
+      "slide_until": 16.0
+    }
+  ],
+  "poster_crops": "New V1/V2/V3 poster copies use x=310..1530,y=180..900; originals unchanged.",
+  "omissions": "V4/V6 redundant full videos are replaced by task-formulation diagrams; original complete optimizer video is preserved upstream while this deck uses a scene crop.",
+  "supplemental_figure": "collision-penalty is supplied separately; three other figure families appear in main slides.",
+  "figures": [
+    {
+      "figure": "connectivity",
+      "source": "planning/connectivity.py::smooth_adjacency / hard_adjacency; direct equation evaluation",
+      "editable": "connectivity.editable.svg"
+    },
+    {
+      "figure": "collision-penalty",
+      "source": "planning/svgd_cp_planner.py::_smooth_cost_single; per-pair term before aggregation",
+      "editable": "collision-penalty.editable.svg"
+    },
+    {
+      "figure": "collision-weight-results",
+      "source": "reports/trials/12-07/v1_no_path_collision_sweep/summary.json; all 15 matched trials; count axis is zoomed",
+      "editable": "collision-weight-results.editable.svg"
+    },
+    {
+      "figure": "corridor-packing",
+      "source": "Matched seed 42 selected paths, t=8.0 s; physical disks r=0.10 m; recent 1 s path trails; red marks robots in any instantaneous overlap",
+      "editable": "corridor-packing.editable.svg"
+    }
+  ]
+}

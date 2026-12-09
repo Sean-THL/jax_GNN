@@ -1,0 +1,30 @@
+{
+  "format": "Editable Quarto/Reveal.js HTML",
+  "slides": 15,
+  "duration_seconds": 180,
+  "appearance": "white, anonymous",
+  "quarto_version": "1.11.9",
+  "verification": {
+    "clock_samples": 360,
+    "runtime_errors": [],
+    "layout_issues": 0,
+    "pause": "paused",
+    "resume": "playing",
+    "visible_video_decoded": [
+      {
+        "time": 0.586033,
+        "ready": 4,
+        "error": null,
+        "paused": false
+      }
+    ]
+  },
+  "sha256": {
+    "content/deck.json": "d978e6d0307aa82c8d30e917d0a1870b9802e44a75ff2d59bec74390af744c78",
+    "shared/theme.css": "eafa98ab73d14cc1e4803db38841b685d269fb0ce3c5122c898b0e58c24ce042",
+    "shared/timeline.js": "69047112b0a1b882bee7f86e4f0934d6ba98d9b03b6fe10e1d3b694986b14751",
+    "scripts/author_deck.py": "5a8f779221221ac29e9fc55a67677eeba4878d6a4e7208c6c1c8abe2632da209",
+    "dist/quarto/slides.html": "04bd1f92251b9648566cf819c3409cc47ebf0919fc94856bb3f2470a086e984e"
+  },
+  "deliverables": "HTML deck and editable sources. Full-deck MP4 not requested; local experiment clips included."
+}
