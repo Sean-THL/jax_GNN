@@ -1,0 +1,51 @@
+{
+  "renderer_sha256": "b7fdfe00fab83150696f04978ecb9cbbbd28161cba59b925af4e50099094d533",
+  "matched_initial_controls": true,
+  "matched_starts": true,
+  "rows": [
+    {
+      "required_r": 10,
+      "status": "feasible",
+      "final_area_m2": 13.206361180043368,
+      "final_diameter_m": 4.314116191835389,
+      "final_rms_radius_m": 1.8734849745104227,
+      "minimum_cp_bound": 16,
+      "continuous_certified_r": 10,
+      "solving_seconds": 163.2576124239995,
+      "physical_overlap_pairs": 1,
+      "maximum_rollout_error_m": 1.1920928955078125e-07,
+      "source_sha256": "0b308d7a01e7673164db132a3dae6c2abfc1e122079be448bdd8a47e8876418f",
+      "initial_controls_sha256": "9ee65077dd25d506c59b43b1b21acc0bdc9ab0438a1a367f2dd4e8d50d83ddea"
+    },
+    {
+      "required_r": 15,
+      "status": "feasible",
+      "final_area_m2": 10.50089583791679,
+      "final_diameter_m": 3.892153898193247,
+      "final_rms_radius_m": 1.5214118758328907,
+      "minimum_cp_bound": 22,
+      "continuous_certified_r": 15,
+      "solving_seconds": 165.58506511300038,
+      "physical_overlap_pairs": 0,
+      "maximum_rollout_error_m": 9.935822324884814e-08,
+      "source_sha256": "1f13428e8205aaec340cd7b0d58d6a75eda2b91bf9482d6924f9d2179f0d2a01",
+      "initial_controls_sha256": "9ee65077dd25d506c59b43b1b21acc0bdc9ab0438a1a367f2dd4e8d50d83ddea"
+    },
+    {
+      "required_r": 20,
+      "status": "feasible",
+      "final_area_m2": 4.348629968856192,
+      "final_diameter_m": 2.506007049970853,
+      "final_rms_radius_m": 0.9905170639457859,
+      "minimum_cp_bound": 22,
+      "continuous_certified_r": 20,
+      "solving_seconds": 165.62107642299998,
+      "physical_overlap_pairs": 1,
+      "maximum_rollout_error_m": 7.68312310661331e-08,
+      "source_sha256": "c8a91f4ec32797392abbf4e8caeb3454ddfd427c792dd1e5b3203547c8e4bd39",
+      "initial_controls_sha256": "9ee65077dd25d506c59b43b1b21acc0bdc9ab0438a1a367f2dd4e8d50d83ddea"
+    }
+  ],
+  "observed_area_order_r10_r15_r20": true,
+  "note": "One seed and fixed optimization budget. Convex-hull area measures footprint; not a global maximum coverage proof. CP is distinct from the rechecked continuous r certificate."
+}

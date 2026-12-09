@@ -9,6 +9,24 @@ hard-graph filter selects the lowest-cost candidate that passes the checks.
 · [Self-contained HTML](reports/project_overview/2026-12-05/GNN_CP_MULTI_ROBOT_PROJECT_OVERVIEW.html)
 explains the full pipeline, training, CP, dynamics, costs, optimizers and acceptance checks.
 
+## Run your own environment with Matplotlib
+
+The demo website replays saved experiments. To **run the planner, costs and final
+filters again**, then open an interactive Matplotlib view of that new result:
+
+```bash
+JAX_PLATFORMS=cuda .venv/bin/python -m planning.interactive_experiment \
+  --scenario planning/examples/interactive_corridor.json
+```
+
+Edit that JSON to change obstacles, communication radius, robustness, or the
+planning budget. Each run saves its exact configuration and result in a new
+`reports/interactive/` directory. Failed searches display no accepted motion;
+a proven workspace-spanning blockage displays **NO FEASIBLE START-TO-GOAL ROUTE**
+and explicitly skips optimization. Goals and robot-pair avoidance stay soft.
+See [the run/edit/replay guide](planning/INTERACTIVE_EXPERIMENT.md), including the
+[fully blocked example](planning/examples/interactive_blocked.json).
+
 ## Watch the demonstrations
 
 Click a preview to open the MP4 video.
@@ -45,6 +63,14 @@ are also included). All 50 robots reach their goal tolerance and the current
 filters pass.
 This quick variant uses 16 particles and 3 updates, so its runtime is not a
 matched-budget comparison with original V4. The original result is preserved.
+
+**[V7 three-panel robustness comparison](reports/demos/V7_robustness_comparison/playback.html)**
+shows new matched CUDA runs at required r = 10, 15 and 20. All use the same
+50 robots, initial proposals, targets, weights and budget (40 particles,
+8 updates). Final footprint areas are 13.21, 10.50 and 4.35 m², respectively.
+The fixed views include all shared soft targets. Watch the
+[1080p video](reports/demos/V7_robustness_comparison/robustness_10_15_20.mp4)
+or read the [results and reproduction guide](reports/demos/V7_robustness_comparison/README.md).
 
 ### Start the demo website
 
