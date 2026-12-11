@@ -4,7 +4,7 @@ From `jax_GNN`, this command runs a **fresh** planner, saves its result, and ope
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.interactive_experiment \
-  --scenario planning/examples/interactive_corridor.json
+  --scenario examples/interactive_corridor.json
 ```
 
 Use **Play / pause** and the **Time step** slider. The window initially shows the starts; the saved `experiment.png` shows the accepted trajectory at the final time. This is one-shot trajectory planning, not receding-horizon control. Leave the terminal open while interacting.
@@ -20,7 +20,7 @@ JAX_PLATFORMS=cuda .venv/bin/python -m planning.interactive_experiment \
 
 ## Change the environment
 
-Copy `planning/examples/interactive_corridor.json` to your own JSON file. The `environment` section is used by **initialization, costs, communication visibility, final geometry checks, and the plot**:
+Copy `examples/interactive_corridor.json` to your own JSON file. The `environment` section is used by **initialization, costs, communication visibility, final geometry checks, and the plot**:
 
 ```json
 "environment": {
@@ -50,7 +50,7 @@ Optional `environment.start` and `environment.goal` are arrays with one `[x,y]` 
 
 `block_communication: true` makes obstacles occlude communication links. `collision_filter: false` keeps robot-pair avoidance soft. `fixed_goal: false` keeps goal arrival soft. Required robustness has one source in this runner: `planner.required_robustness`.
 
-Run your edited file with `--scenario planning/examples/YOUR_FILE.json`. Each run creates a fresh timestamped directory under `reports/interactive/`. It saves `scenario_used.json`, `result.json`, and `experiment.png`. Use `--output <new-directory>` for an explicit destination; existing directories are rejected to prevent accidental reuse. Editing a scenario never updates an old result automatically.
+Run your edited file with `--scenario examples/YOUR_FILE.json`. Each run creates a fresh timestamped directory under `reports/interactive/`. It saves `scenario_used.json`, `result.json`, and `experiment.png`. Use `--output <new-directory>` for an explicit destination; existing directories are rejected to prevent accidental reuse. Editing a scenario never updates an old result automatically.
 
 ## What actually executes
 
@@ -61,7 +61,7 @@ Run your edited file with `--scenario planning/examples/YOUR_FILE.json`. Each ru
 5. Apply the existing hard-graph CP threshold and continuous obstacle/workspace checks. The hard graph also gets necessary connectivity/degree checks when enabled. Pair rejection occurs only when `collision_filter` is true. Archive the cheapest passing candidate across evaluated populations.
 6. Save selected controls, positions, every waypoint's CP/degree/links, checks, goal errors, runtime, and source/model hashes. Matplotlib draws those values. A rejected diagnostic candidate is never substituted for an accepted animation.
 
-Costs: `planning/svgd_cp_planner.py` (`_smooth_cost_single`, `make_smooth_cp_value_and_grad`, `cp_cost`), plus `control_objective` in `planning/control_integrator_planner.py`. Optimization and final acceptance: `plan_control_integrator` in the latter file. Dynamics: `planning/dynamics.py`.
+Costs: `planning/svgd_cp_planner.py` (`_smooth_cost_single`, `make_smooth_cp_value_and_grad`, `cp_cost`), plus `control_objective` in `planning/control_integrator_planner.py`. Optimization and final acceptance: `plan_control_integrator` in the latter file. Dynamics: `robot/dynamics.py`.
 
 Solver seconds include optimization and candidate filtering; they exclude GNN loading, initialization, postprocessing, and plotting.
 
@@ -69,7 +69,7 @@ Solver seconds include optimization and candidate filtering; they exclude GNN lo
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.interactive_experiment \
-  --scenario planning/examples/interactive_blocked.json
+  --scenario examples/interactive_blocked.json
 ```
 
 The wall spans the bounded workspace. The plot displays **NO FEASIBLE START-TO-GOAL ROUTE**, with starts, goals, and the obstacle. It does not animate an accepted trajectory. Its saved stage flags explicitly show that this geometry proof stopped execution before optimization.

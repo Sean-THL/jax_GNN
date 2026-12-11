@@ -99,6 +99,6 @@ python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
 Open http://127.0.0.1:8080/reports/trials/local/leader_follower_v6/playback.html.
-[Scenario](../../../../planning/examples/leader_follower_spread_v6.json) ·
+[Scenario](../../../../examples/leader_follower_spread_v6.json) ·
 [Task and proposals](../../../../planning/leader_follower_spread.py) ·
 [Adaptive certificate](../../../../planning/robust_growth.py).

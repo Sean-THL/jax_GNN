@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 import numpy as np
 from planning.svgd_cp_planner import PlannerConfig,plan
-from planning.dynamics import rollout
+from robot.dynamics import rollout
 from planning.double_integrator_planner import plan_double_integrator
 
 class PassingScorer:

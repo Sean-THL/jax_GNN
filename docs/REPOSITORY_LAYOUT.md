@@ -1,8 +1,7 @@
 # Repository layout
 
-The repository has one maintained classifier package and one maintained planner
-package. Historical implementations remain available for reproducibility but
-are isolated from current work.
+Run the Python commands from the repository root. Each top-level package owns
+one part of the training, planning, or visualization workflow.
 
 ## Maintained code
 
@@ -10,10 +9,14 @@ are isolated from current work.
 | --- | --- |
 | `gnn/` | Graph construction, GAT/GATv2 models, training, evaluation, and the unified CLI |
 | `conformal/` | Conformal scores, prediction sets, and lower bounds |
-| `planning/` | Hard and smooth connectivity, SVGD planning, and experiment runner |
+| `robot/` | Single- and double-integrator dynamics, control bounds, and initial control sampling |
+| `planning/` | Communication graphs, trajectory costs, SVGD/MPPI, acceptance filters, and experiment runners |
+| `examples/` | Editable JSON scenarios for planning experiments |
+| `visualization/` | Matplotlib playback, browser playback, snapshots, and video export |
 | `tests/` | Unit and integration tests |
-| `scripts/` | Multi-run experiment shell scripts |
-| `reports/` | Checked-in reports and representative results |
+| `scripts/` | Training sweeps and report generation |
+| `docs/` | Classifier and repository reference |
+| `reports/` | Saved experiment results, figures, and the demo library |
 
 Use these entry points from the repository root:
 
@@ -21,8 +24,14 @@ Use these entry points from the repository root:
 python -m gnn
 python -m gnn train --model gatv2
 python -m gnn test --model gatv2
-python -m planning --scenario planning/examples/demo_scenario.json
+python -m planning --scenario examples/demo_scenario.json
+python -m visualization.publish_corridor --help
 ```
+
+Older commands using `planning.visualize_*`, `planning.publish_*`, or
+`planning.render_corridor_3d` still delegate to the visualization package.
+The `planning/examples` symlink keeps paths in archived run instructions usable.
+Import dynamics from `robot.dynamics` in new code.
 
 ## Historical code
 

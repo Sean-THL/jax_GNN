@@ -7,12 +7,12 @@ import numpy as np
 from gnn.models.gatv2 import GNN
 from planning.run_experiment import config_from_scenario, scenario_positions
 from planning.svgd_cp_planner import communication_records, make_smooth_cp_value_and_grad, PlannerConfig
-from planning.dynamics import initial_controls, rollout
+from robot.dynamics import initial_controls, rollout
 
 
 class LargeTeamTests(unittest.TestCase):
     def test_100_robot_scenario_and_dynamic_seed(self):
-        path=Path(__file__).resolve().parents[1]/'planning/examples/double_integrator_100robots.json'
+        path=Path(__file__).resolve().parents[1]/'examples/double_integrator_100robots.json'
         scenario=json.loads(path.read_text());config,_=config_from_scenario(scenario['config'])
         start,goal=scenario_positions(scenario,100,config.required_robustness,config.communication_radius)
         self.assertEqual(start.shape,(100,2));self.assertEqual(goal.shape,(100,2))

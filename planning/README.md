@@ -24,9 +24,9 @@ controller is substituted for that metric.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/leader_follower_spread_v6.json \
+  --scenario examples/leader_follower_spread_v6.json \
   --output reports/trials/local/leader_follower_v6
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/local/leader_follower_v6 \
   --results svgd reference --html-only
 ```
@@ -66,9 +66,9 @@ separate deterministic certificate.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/four_way_spread_v5.json \
+  --scenario examples/four_way_spread_v5.json \
   --output reports/trials/local/four_way_spread_v5
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/local/four_way_spread_v5 \
   --results svgd reference --html-only
 ```
@@ -77,7 +77,7 @@ Serve the repository with `python3 -m http.server 8080 --bind 127.0.0.1`, then
 open `http://localhost:8080/reports/trials/local/four_way_spread_v5/playback.html`.
 Configure the four-way goals via `goal_distance`, proposal range via
 `maximum_extension`, and spreading reward via `planner.spread_weight` in
-[`examples/four_way_spread_v5.json`](examples/four_way_spread_v5.json).
+[`examples/four_way_spread_v5.json`](../examples/four_way_spread_v5.json).
 The search returns the lowest-cost passing candidate, not a proof of maximum
 possible spatial coverage. [Recorded performance](../reports/trials/12-03/four_way_spread_v5_w200/REPORT.md).
 
@@ -93,15 +93,15 @@ checks are rerun on the new candidate paths. The viewer also retains a stopped
 robot's heading. SI speed remains hard bounded, while the rate penalty, goal
 and pair-collision costs are soft.
 
-Configuration: [`examples/original_corridor_v4_smooth.json`](examples/original_corridor_v4_smooth.json).
+Configuration: [`examples/original_corridor_v4_smooth.json`](../examples/original_corridor_v4_smooth.json).
 The run uses 16 particles and 3 updates; its solve time should not be compared
 directly with the original 100-particle/10-update timing benchmark.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/original_corridor_v4_smooth.json \
+  --scenario examples/original_corridor_v4_smooth.json \
   --output reports/trials/local/v4_smooth
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/local/v4_smooth --html-only
 ```
 
@@ -111,14 +111,14 @@ available in the planner selector, or watch the
 [SVGD](../reports/demos/V4/svgd_v4.mp4) and
 [MPPI](../reports/demos/V4/mppi_v4.mp4) videos. It reuses the saved trajectories,
 including seeded waiting, without rerunning optimization. The reproducing
-scenario is [`examples/original_corridor_v4.json`](examples/original_corridor_v4.json).
+scenario is [`examples/original_corridor_v4.json`](../examples/original_corridor_v4.json).
 This trial used 100 particles, 10 updates, 50 SI robots and r=10. Waiting comes
 from the queued initial proposals; there is no reactive scheduling controller.
 
 To rebuild the presentation from the saved original trial:
 
 ```bash
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/11-23/corridor --html-only \
   --destination reports/demos/V4/playback.html \
   --version V4 --title "Original corridor: staggered entry" --persistent-paths
@@ -129,7 +129,7 @@ Open [V3 playback](../reports/demos/V3/playback.html) or watch the
 [V3 video](../reports/demos/V3/svgd_v3.mp4). It uses 50 SI robots, r=10,
 R=3 m, 320 steps at 0.05 s, 16 particles and 3 updates. Goals and robot-pair
 avoidance remain soft. Configure it in
-[`examples/two_layer_corridor_v3.json`](examples/two_layer_corridor_v3.json).
+[`examples/two_layer_corridor_v3.json`](../examples/two_layer_corridor_v3.json).
 For the complete project pipeline and local website launch commands, see the
 [main README](../README.md).
 
@@ -157,7 +157,7 @@ robot-pair avoidance remain soft costs; there is no prescribed waiting schedule.
 The final CP, necessary graph, continuous obstacle and workspace checks remain
 in place. CP predictions on occluded graphs are not calibrated guarantees.
 
-Configuration: [`examples/scattered_obstacles_v2_through.json`](examples/scattered_obstacles_v2_through.json).
+Configuration: [`examples/scattered_obstacles_v2_through.json`](../examples/scattered_obstacles_v2_through.json).
 `obstacle_count` and `experiment.seed` control the reproducible field. The actual
 pillar centers/radii are stored in each result's `config.circular_obstacles`.
 Route proposals use an inflated-obstacle visibility graph and continuously
@@ -166,14 +166,14 @@ controls, including endpoints. Goal arrival remains soft.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/scattered_obstacles_v2_through.json \
+  --scenario examples/scattered_obstacles_v2_through.json \
   --output reports/trials/12-02/scattered_obstacles_v2_through
 
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/12-02/scattered_obstacles_v2_through --html-only \
   --destination reports/demos/V2/playback.html
 
-.venv/bin/python -m planning.render_corridor_3d \
+.venv/bin/python -m visualization.render_corridor_3d \
   --input reports/demos/V2/playback.html --camera overview --fps 30 \
   --output reports/demos/V2/svgd_v2.mp4
 ```
@@ -224,11 +224,11 @@ Videos are [SVGD](../reports/demos/12-02/light_corridor/svgd_light.mp4) and
 Rebuild the presentation separately from the experiment data:
 
 ```bash
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/11-24/corridor_flow --html-only \
   --destination reports/demos/12-02/light_corridor/playback.html
 
-.venv/bin/python -m planning.render_corridor_3d \
+.venv/bin/python -m visualization.render_corridor_3d \
   --input reports/demos/12-02/light_corridor/playback.html \
   --method 0 --fps 30 --output reports/demos/12-02/light_corridor/svgd_light.mp4
 ```
@@ -249,16 +249,16 @@ soft pair threshold 0.25 m, and the 320 × 0.05 s budget remain the same.
 The optimizer can change velocity controls freely. The initial routes make
 continuous progress through the passage; they do not schedule holds.
 
-Edit [`examples/narrow_corridor_flow.json`](examples/narrow_corridor_flow.json).
+Edit [`examples/narrow_corridor_flow.json`](../examples/narrow_corridor_flow.json).
 The historical queued experiment below remains available with
-`--scenario planning/examples/narrow_corridor.json --motion-mode queued`.
+`--scenario examples/narrow_corridor.json --motion-mode queued`.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/narrow_corridor_flow.json --motion-mode flow \
+  --scenario examples/narrow_corridor_flow.json --motion-mode flow \
   --optimizers svgd mppi --output reports/trials/11-24/corridor_flow
 
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/11-24/corridor_flow --html-only
 
 xdg-open reports/trials/11-24/corridor_flow/playback.html
@@ -278,11 +278,11 @@ Export an actual video of the 3D browser view (requires Chrome/Chromium,
 Node ≥22, FFmpeg, and internet access for the pinned Three.js modules):
 
 ```bash
-.venv/bin/python -m planning.render_corridor_3d \
+.venv/bin/python -m visualization.render_corridor_3d \
   --input reports/trials/11-24/corridor_flow/playback.html \
   --method 0 --output reports/trials/11-24/corridor_flow/svgd_3d.mp4
 
-.venv/bin/python -m planning.render_corridor_3d \
+.venv/bin/python -m visualization.render_corridor_3d \
   --input reports/trials/11-24/corridor_flow/playback.html \
   --method 1 --output reports/trials/11-24/corridor_flow/mppi_3d.mp4
 ```
@@ -301,7 +301,7 @@ time includes completed checkpointed work and subsequent restart compilation.
 ## Narrow corridor: matched SVGD and MPPI trial
 
 The historical 11-23 queued experiment uses its own configuration,
-[`examples/narrow_corridor.json`](examples/narrow_corridor.json), and runner.
+[`examples/narrow_corridor.json`](../examples/narrow_corridor.json), and runner.
 It keeps SVGD as the baseline and adds a centralized **MPPI-style** optimizer.
 Both minimize the same base costs plus the continuous GNN robustness surrogate,
 use the same initial population, and apply the same final acceptance checks.
@@ -332,12 +332,12 @@ Run from `jax_GNN` in your terminal:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/narrow_corridor.json \
+  --scenario examples/narrow_corridor.json \
   --optimizers svgd mppi --particles 100 --iterations 10 \
   --steps 320 --sampling-time 0.05 --corridor-width 0.8 \
   --output reports/trials/11-23/corridor_rerun
 
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/11-23/corridor_rerun
 
 xdg-open reports/trials/11-23/corridor_rerun/playback.html
@@ -422,7 +422,7 @@ by default (`collision_filter=false`); hard separation filtering is an optional 
 
 The default demonstration now uses a **planar double integrator in SI units**.
 Historical waypoint-only results are reproducible using
-`planning/examples/legacy_waypoint_scenario.json`.
+`examples/legacy_waypoint_scenario.json`.
 
 ## Double-integrator dynamics and larger scenarios
 
@@ -476,7 +476,7 @@ From `jax_GNN/`:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/double_integrator_large.json \
+  --scenario examples/double_integrator_large.json \
   --robots 10 --particles 8 --iterations 5 \
   --methods gnn_cp_autodiff \
   --output reports/filtered_results/11-02/di_10m.json
@@ -494,11 +494,11 @@ and the original CP/trajectory metrics.
 For a new single-plot video:
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m planning.visualize_trajectory_updates \
-  --scenario planning/examples/double_integrator_large.json \
+JAX_PLATFORMS=cuda .venv/bin/python -m visualization.visualize_trajectory_updates \
+  --scenario examples/double_integrator_large.json \
   --robots 10 --particles 8 --iterations 5 --methods gnn_cp_autodiff \
   --record-only --output reports/visualizations/11-02/double_integrator_10m
-.venv/bin/python -m planning.visualize_red_robots \
+.venv/bin/python -m visualization.visualize_red_robots \
   --input reports/visualizations/11-02/double_integrator_10m
 ```
 
@@ -616,7 +616,7 @@ Run only the new planner from `jax_GNN/`:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/legacy_waypoint_scenario.json \
+  --scenario examples/legacy_waypoint_scenario.json \
   --robots 50 --particles 16 --steps 50 --iterations 5 \
   --methods gnn_cp_autodiff \
   --output reports/filtered_results/11-01/cuda_autodiff_50robots_50steps.json
@@ -642,7 +642,7 @@ From the repository root:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/legacy_waypoint_scenario.json \
+  --scenario examples/legacy_waypoint_scenario.json \
   --connectivity-mode hard \
   --output /tmp/svgd_results.json
 ```
@@ -651,7 +651,7 @@ Run the weighted mode with the default sigma:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/legacy_waypoint_scenario.json \
+  --scenario examples/legacy_waypoint_scenario.json \
   --connectivity-mode smooth \
   --output /tmp/svgd_smooth_results.json
 ```
@@ -671,7 +671,7 @@ For example, this runs 20 robots, a 30-step horizon, and `dt=0.1`:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/legacy_waypoint_scenario.json \
+  --scenario examples/legacy_waypoint_scenario.json \
   --robots 20 --steps 30 --dt 0.1 \
   --output reports/robots_20_steps_30_dt_0p1.json
 ```
@@ -737,7 +737,7 @@ across realistic scenarios and seeds. The current one-sided CP quantile is
 zero for the saved checkpoint, and the calibration data omit robustness-zero
 graphs, so the reported lower bound is not a safety certificate.
 
-To try your own setting, copy `planning/examples/legacy_waypoint_scenario.json`, replace `start`
+To try your own setting, copy `examples/legacy_waypoint_scenario.json`, replace `start`
 and `goal` with your robots' 2-D positions (same number and order of robots),
 and replace `config.communication_radius`, `minimum_separation`,
 `maximum_speed`, `sampling_time`, and `adversary_bound` with your
@@ -839,7 +839,7 @@ From `jax_GNN/`, generate a four-method comparison with 10 robots, 10 future
 waypoints, and 10 optimization updates:
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m planning.visualize_trajectory_updates \
+JAX_PLATFORMS=cuda .venv/bin/python -m visualization.visualize_trajectory_updates \
   --robots 10 --steps 10 --iterations 10
 ```
 
@@ -864,7 +864,7 @@ are distinct from sampling steps: robots are not executed during optimization.
 Re-render the saved results and optionally open desktop Matplotlib windows:
 
 ```bash
-.venv/bin/python -m planning.visualize_trajectory_updates --load --show
+.venv/bin/python -m visualization.visualize_trajectory_updates --load --show
 ```
 
 Use `--methods gnn_cp_autodiff` to record only one method, `--fps 1` to slow
@@ -881,9 +881,9 @@ between waypoints.
 
 ### Single red-robot video with fixed goals
 
-Use `--fixed-goal --record-only` with `planning.visualize_trajectory_updates`
+Use `--fixed-goal --record-only` with `visualization.visualize_trajectory_updates`
 to record candidates with final waypoints pinned to the goals, then render with
-`python -m planning.visualize_red_robots`. The latter defaults to the saved
+`python -m visualization.visualize_red_robots`. The latter defaults to the saved
 10-robot, 50-step run in
 `reports/visualizations/11-02/10robots_50steps_fixed_goal/`. It displays red
 numbered robots, green numbered goals, 50%-opacity dashed gray hard links,
@@ -895,7 +895,7 @@ the final filter to return no feasible trajectory.
 ### Show the dynamics, distance scale and communication radius
 
 Add `--show-inputs` when rendering a recorded double-integrator run with
-`planning.visualize_red_robots`. This uses the scenario's reference workspace,
+`visualization.visualize_red_robots`. This uses the scenario's reference workspace,
 shows a 3 m radius circle around robot 1, and draws the acceleration inputs as
 orange arrows. Robot/goal dots remain red/green and communication links remain
 50%-opacity dashed gray. See
@@ -903,7 +903,7 @@ orange arrows. Robot/goal dots remain red/green and communication links remain
 
 ### Independently sampled robot goals
 
-`planning/examples/double_integrator_random_goals.json` uses an independent
+`examples/double_integrator_random_goals.json` uses an independent
 `random_goals` box and seed rather than `goal_translation`. Robot i is assigned
 goal i from the new pool, so its displacement differs from other robots.
 Starts are sampled from [2,10] × [2,10] m and goals from [70,78] × [2,10] m.
@@ -916,11 +916,11 @@ costs remain in use. This adds random robot-specific destinations, not
 independent destinations scattered arbitrarily beyond communication range.
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m planning.visualize_trajectory_updates \
-  --scenario planning/examples/double_integrator_random_goals.json \
+JAX_PLATFORMS=cuda .venv/bin/python -m visualization.visualize_trajectory_updates \
+  --scenario examples/double_integrator_random_goals.json \
   --robots 10 --particles 8 --iterations 5 --methods gnn_cp_autodiff \
   --record-only --output reports/visualizations/11-09/double_integrator_random_goals
-.venv/bin/python -m planning.visualize_red_robots \
+.venv/bin/python -m visualization.visualize_red_robots \
   --input reports/visualizations/11-09/double_integrator_random_goals --show-inputs --fps 12
 ```
 
@@ -928,8 +928,8 @@ JAX_PLATFORMS=cuda .venv/bin/python -m planning.visualize_trajectory_updates \
 
 For independently sampled goals around 20 m away, use
 `double_integrator_random_goals_20m.json`, record with
-`planning.visualize_trajectory_updates --record-only`, then render with
-`planning.visualize_network_closeup --input OUTPUT_DIRECTORY`. This keeps the
+`visualization.visualize_trajectory_updates --record-only`, then render with
+`visualization.visualize_network_closeup --input OUTPUT_DIRECTORY`. This keeps the
 robot network large in a 4 × 4 m following camera, with a small full-route map
 and readable robustness/degree histories. See
 [the example](../reports/visualizations/11-09/random_goals_20m_clear/README.md).
@@ -937,7 +937,7 @@ and readable robustness/degree histories. See
 ## Run 100 robots
 
 The planning graph builder, scenario sampler and CLI now accept up to 100
-robots. Use `planning/examples/double_integrator_100robots.json`, which sets
+robots. Use `examples/double_integrator_100robots.json`, which sets
 `random_positions.robot_count` to 100 and independently samples goals about
 20 m away. Dynamics, dt=0.05 s, R=3 m, soft goals and hard acceleration norm
 bound 1 m/s² match the smaller-team scenarios. The horizon is 320 steps/16 s.
@@ -946,7 +946,7 @@ From `jax_GNN/`, start with a small CUDA run:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/double_integrator_100robots.json \
+  --scenario examples/double_integrator_100robots.json \
   --robots 100 --particles 2 --iterations 1 \
   --output reports/filtered_results/11-09/100robots_smoke.json
 ```
@@ -1014,7 +1014,7 @@ Run the saved 50-robot geometry with SI:
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning \
-  --scenario planning/examples/single_integrator_50robots.json \
+  --scenario examples/single_integrator_50robots.json \
   --robots 50 --particles 50 --steps 320 --iterations 5 --noise 0.1 \
   --methods gnn_cp_autodiff --output reports/single_integrator_demo.json
 ```
@@ -1128,7 +1128,7 @@ fixed-pixel markers. Historical data can be displayed using an explicit
 symbolic. The close-up reports negative surface gaps as BODY OVERLAP.
 
 ```bash
-.venv/bin/python -m planning.visualize_network_closeup \
+.venv/bin/python -m visualization.visualize_network_closeup \
   --input reports/visualizations/11-09/50robots_r21 --robot-radius 0.2
 ```
 
@@ -1160,7 +1160,7 @@ Run the matched 50-robot cases at required r = 10, 20, and 25:
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials
 JAX_PLATFORMS=cpu .venv/bin/python -m planning.report_obstacle_trials
-.venv/bin/python -m planning.visualize_obstacle_trials
+.venv/bin/python -m visualization.visualize_obstacle_trials
 ```
 
 This study keeps 100 particles, 320 steps at dt=0.05 s (16 s), 5 updates,
@@ -1194,7 +1194,7 @@ and gradients; the 11/15 baselines use this correction. Double-integrator
 results are unaffected.
 
 For just the three obstacle videos, run `planning.run_obstacle_trials --conditions obstacle`.
-Add `--combine` to `planning.visualize_obstacle_trials` to join r=10,20,25
+Add `--combine` to `visualization.visualize_obstacle_trials` to join r=10,20,25
 sequentially at full resolution in `three_targets.mp4`.
 
 ### Larger circle and natural top/bottom routes
@@ -1224,7 +1224,7 @@ r=10. Final CP, necessary graph, and obstacle-clearance checks remain active.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials
-JAX_PLATFORMS=cpu .venv/bin/python -m planning.publish_staggered --include-split-video
+JAX_PLATFORMS=cpu .venv/bin/python -m visualization.publish_staggered --include-split-video
 ```
 
 [Results, captions, vector figures and videos](../reports/trials/11-15/r10_staggered_small_robots/paper/README.md)
@@ -1243,7 +1243,7 @@ coverage weights, target regions or the planning budget.
 
 ```bash
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_outward_coverage \
-  --scenario planning/examples/outward_coverage_v7.json \
+  --scenario examples/outward_coverage_v7.json \
   --output reports/trials/12-07/outward_coverage_v7
 ```
 

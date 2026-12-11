@@ -2,7 +2,7 @@
 
 Usage:
     JAX_PLATFORMS=cpu .venv/bin/python -m planning \
-        --scenario planning/examples/demo_scenario.json --output /tmp/svgd_results.json
+        --scenario examples/demo_scenario.json --output /tmp/svgd_results.json
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from planning.svgd_cp_planner import (
     communication_records,
     plan,
 )
-from planning.dynamics import initial_controls
+from robot.dynamics import initial_controls
 
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -278,7 +278,7 @@ def trajectory_summary(waypoints, start, goal, scorer, config, wall_seconds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario", type=Path, default=PROJECT / "planning/examples/demo_scenario.json")
+    parser.add_argument("--scenario", type=Path, default=PROJECT / "examples/demo_scenario.json")
     parser.add_argument("--checkpoint", type=Path,
                         default=PROJECT / "checkpoints/full_run_xK0R3I/new_gatv2.msgpack")
     parser.add_argument("--calibration", type=Path, default=PROJECT / "calib_data.json")

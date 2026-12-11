@@ -27,7 +27,7 @@ def graphs(path,scorer,cfg):
 
 def main():
     pre=argparse.ArgumentParser(add_help=False)
-    pre.add_argument('--scenario',type=Path,default=Path('planning/examples/narrow_corridor_flow.json'))
+    pre.add_argument('--scenario',type=Path,default=Path('examples/narrow_corridor_flow.json'))
     known,_=pre.parse_known_args();setup=json.loads(known.scenario.read_text());defaults=setup['experiment']
     parser=argparse.ArgumentParser(description=__doc__,parents=[pre])
     parser.add_argument('--output',type=Path,default=Path('reports/trials/11-24/corridor_flow'))

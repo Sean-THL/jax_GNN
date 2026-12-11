@@ -7,16 +7,47 @@ hard-graph filter selects the lowest-cost candidate that passes the checks.
 
 [Project overview report — PDF](reports/project_overview/2026-12-05/GNN_CP_MULTI_ROBOT_PROJECT_OVERVIEW.pdf)
 · [Self-contained HTML](reports/project_overview/2026-12-05/GNN_CP_MULTI_ROBOT_PROJECT_OVERVIEW.html)
-explains the full pipeline, training, CP, dynamics, costs, optimizers and acceptance checks.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    subgraph Model["Train and calibrate"]
+        Train["Labeled graphs → train GATv2"] --> Frozen["Frozen checkpoint"]
+        Frozen --> Cal["Fit conformal correction on held-out graphs"]
+        Frozen --> Scorer["Calibrated GNN scorer"]
+        Cal --> Scorer
+    end
+    subgraph Plan["Plan a trajectory"]
+        Scenario["Scenario → sample joint robot controls"] --> Rollout["Roll out SI or DI dynamics"]
+        Rollout --> Smooth["Smooth graphs → GNN–CP guidance + motion costs"]
+        Smooth --> Update["Update controls with SVGD or MPPI"]
+        Update -->|"Next iteration"| Rollout
+        Rollout --> Hard["Hard graphs → CP bounds + enabled acceptance checks"]
+        Hard --> Archive["Archive passing candidates and their costs"]
+        Archive -->|"Search complete"| Select{"Any candidate passed?"}
+        Select -->|"Yes"| Result["Return lowest-cost passing trajectory and metrics"]
+        Select -->|"No"| Failed["Return no feasible trajectory"]
+        Result --> Playback["2D plots, 3D playback and video"]
+    end
+    Scorer --> Smooth
+    Scorer --> Hard
+```
+
+The planner scores the initial population and each update. Smooth communication
+graphs guide the search. Hard graphs cover the fixed start and every future
+waypoint for acceptance. The returned trajectory is the cheapest one that
+passed during the search. [Model, cost and filter details](#pipeline-details)
 
 ## Run your own environment with Matplotlib
 
-The demo website replays saved experiments. To **run the planner, costs and final
-filters again**, then open an interactive Matplotlib view of that new result:
+Install the [dependencies](#install) and point the scenario at your trained
+checkpoint before running a fresh experiment. The runner saves the result and
+opens Matplotlib playback when a graphical display is available.
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m planning.interactive_experiment \
-  --scenario planning/examples/interactive_corridor.json
+JAX_PLATFORMS=cpu .venv/bin/python -m planning.interactive_experiment \
+  --scenario examples/interactive_corridor.json
 ```
 
 Edit that JSON to change obstacles, communication radius, robustness, or the
@@ -25,15 +56,22 @@ planning budget. Each run saves its exact configuration and result in a new
 a proven workspace-spanning blockage displays **NO FEASIBLE START-TO-GOAL ROUTE**
 and explicitly skips optimization. Goals and robot-pair avoidance stay soft.
 See [the run/edit/replay guide](planning/INTERACTIVE_EXPERIMENT.md), including the
-[fully blocked example](planning/examples/interactive_blocked.json).
+[fully blocked example](examples/interactive_blocked.json).
 
 ## Watch the demonstrations
 
-Click a preview to open the MP4 video.
+[![V8 narrow-corridor replay with 50 robots](reports/demos/V8/poster.png)](reports/demos/V8/svgd_w1000.mp4?raw=true)
+
+**V8** replays the narrow-corridor collision-weight study with the path cost set
+to zero. The viewer switches between two pair-collision weights for seed 42.
+Both displayed runs recorded robot overlaps. [Video](reports/demos/V8/svgd_w1000.mp4) ·
+[Playback](reports/demos/V8/playback.html) · [Study notes](reports/demos/V8/README.md)
+
+Click a preview below to open its video.
 
 | V1 · Single narrow corridor | V3 · Two-layer narrow corridor |
 | --- | --- |
-| [![V1 corridor video](reports/demos/V1/svgd_poster.png)](https://raw.githubusercontent.com/Sean-THL/jax_GNN/cleanup-repository-layout/reports/demos/V1/svgd_light.mp4) | [![V3 two-layer corridor video](reports/demos/V3/poster.png)](https://raw.githubusercontent.com/Sean-THL/jax_GNN/cleanup-repository-layout/reports/demos/V3/svgd_v3.mp4) |
+| [![V1 corridor video](reports/demos/V1/svgd_poster.png)](reports/demos/V1/svgd_light.mp4?raw=true) | [![V3 two-layer corridor video](reports/demos/V3/poster.png)](reports/demos/V3/svgd_v3.mp4?raw=true) |
 | [Video](reports/demos/V1/svgd_light.mp4) · [Playback file](reports/demos/V1/playback.html) | [Video](reports/demos/V3/svgd_v3.mp4) · [Playback file](reports/demos/V3/playback.html) |
 
 Both show **50 single-integrator robots**, required robustness **r = 10**,
@@ -74,10 +112,10 @@ or read the [results and reproduction guide](reports/demos/V7_robustness_compari
 
 ### Start the demo website
 
-From a checkout of this branch:
+Serve the repository from its root:
 
 ```bash
-git clone --branch cleanup-repository-layout https://github.com/Sean-THL/jax_GNN.git
+git clone https://github.com/Sean-THL/jax_GNN.git
 cd jax_GNN
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
@@ -92,6 +130,7 @@ run only the server command. Leave that terminal running, then open:
 - **V5:** http://localhost:8080/reports/demos/V5/playback.html
 - **V6:** http://localhost:8080/reports/demos/V6/playback.html
 - **V7:** http://localhost:8080/reports/demos/V7/playback.html
+- **V8:** http://localhost:8080/reports/demos/V8/playback.html
 
 Press **Play**. Drag to orbit, scroll to zoom, or select a camera. Display options
 control communication links, robot IDs, flight paths and expanded metrics.
@@ -102,7 +141,7 @@ HTML source; use the local server to run the interactive page.
 ### Publish a public website with GitHub Pages
 
 In this repository's **Settings → Pages**, choose **Deploy from a branch**,
-select **cleanup-repository-layout** and **/(root)**, then click **Save**.
+select **main** and **/(root)**, then click **Save**.
 The root `.nojekyll` file serves the saved demos as static files.
 See [GitHub's publishing-source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
@@ -124,7 +163,7 @@ In this CUDA run, 50/50 robots gain over 0.1 m in radius;
 hull area grows from 4.81 to 13.21 m².
 The selected path has continuous certified r ≥ 10 and
 1 measured body-overlap pairs. V1–V6 remain preserved.
-[New configuration](planning/examples/outward_coverage_v7.json) ·
+[New configuration](examples/outward_coverage_v7.json) ·
 [Objective, results and run commands](reports/trials/12-07/outward_coverage_v7/REPORT.md).
 
 ## V6: leaders pull outward, followers rearrange
@@ -146,7 +185,7 @@ the path. The network stays connected, minimum CP prediction is 18, continuous
 global r >= 10 is certified, and no body overlaps occur in this trial.
 Leader goals and pair avoidance remain soft. The unconstrained **REFERENCE**
 option is explicitly not an accepted plan.
-[Configuration](planning/examples/leader_follower_spread_v6.json) ·
+[Configuration](examples/leader_follower_spread_v6.json) ·
 [Performance report](reports/trials/12-04/leader_follower_spread_v6/REPORT.md).
 
 ## V5: spread toward four directions while preserving robustness
@@ -168,49 +207,10 @@ with minimum bound 10, and has no body overlaps in this trial. It does not reach
 the distant goals. The viewer's **REFERENCE** option ignores acceptance and
 splits into four disconnected groups; it is not an accepted planner result.
 The displayed expansion is the best found in the search, not a globally optimal
-spread proof. [Configuration](planning/examples/four_way_spread_v5.json) ·
+spread proof. [Configuration](examples/four_way_spread_v5.json) ·
 [Results and certificate details](reports/trials/12-03/four_way_spread_v5_w200/REPORT.md).
 
-## The whole pipeline
-
-There are two stages: **train and calibrate once**, then **search trajectories
-with the frozen model**. Planning does not retrain the GNN.
-
-```mermaid
-flowchart TD
-    subgraph Offline[Offline: learn graph robustness]
-        A[Externally generated graphs with precomputed r labels] --> B[Prepare degree features and graph edges]
-        B --> C[Train / validation split]
-        C --> D[Train GATv2 classifier and save best validation checkpoint]
-        D --> E[Evaluate on independent test graphs]
-        D --> F[Predict on separate calibration graphs]
-        G[Calibration labels] --> F
-        F --> Q[Fit one-sided CP correction q]
-    end
-    subgraph Online[Online: one-shot trajectory planning]
-        H[Scenario: starts, goals, obstacles, dynamics and required r] --> I[Sample joint control sequences: particles]
-        I --> J[Project input bounds and roll out SI or DI dynamics]
-        J --> K[Build smooth graphs at future waypoints]
-        D --> K
-        Q --> K
-        K --> L[Evaluate motion costs and smooth GNN-CP penalty]
-        L --> M[Update particles using SVGD or MPPI]
-        M --> J
-        J --> N[Build hard graphs and predict CP lower bounds]
-        D --> N
-        Q --> N
-        N --> O[Reject candidates failing CP or enabled geometry checks]
-        O --> P[Archive passing candidates and their costs]
-        P --> R[After search: choose cheapest passing candidate]
-        R --> S[Trajectory and metrics, or no feasible trajectory]
-        S --> T[Recorded 2D / 3D playback]
-    end
-```
-
-The acceptance checks run on each evaluated population, including the initial
-one. The planner retains the cheapest passing candidate across the search.
-Thus, the final selection applies the robustness requirement **before** choosing
-the cheapest result. The current experiments are one-shot plans, not receding-horizon MPC.
+## Pipeline details
 
 ### 1. Graph data, training and calibration
 
@@ -269,7 +269,7 @@ Each sequence rolls out into a candidate joint trajectory.
 The horizon duration is `steps × sampling_time`. Optimizer iterations refine
 that complete horizon; they are separate from simulated time steps. For DI,
 speed is a soft cost. For SI, the bounded control is the velocity itself.
-See [dynamics.py](planning/dynamics.py).
+See [dynamics.py](robot/dynamics.py).
 
 ### 3. Evaluate the cost
 
@@ -383,7 +383,8 @@ python -m pip install -r requirements.txt
 
 The requirements pin CPU JAX. For CUDA, install the compatible CUDA-enabled JAX
 package for your machine; the [JAX installation guide](https://docs.jax.dev/en/latest/installation.html)
-covers the supported environments. Set `JAX_PLATFORMS=cuda` for the commands below.
+covers the supported environments. Change `JAX_PLATFORMS=cpu` to
+`JAX_PLATFORMS=cuda` after installing CUDA-enabled JAX.
 
 ### Train, test and calibrate GATv2
 
@@ -391,9 +392,9 @@ Supply `training_data.json` in the root before training. It is not tracked in Gi
 Test and calibration files are included.
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m gnn train --model gatv2 \
+JAX_PLATFORMS=cpu .venv/bin/python -m gnn train --model gatv2 \
   --train-data training_data.json --checkpoint checkpoints/new_gatv2.msgpack
-JAX_PLATFORMS=cuda .venv/bin/python -m gnn test --model gatv2 \
+JAX_PLATFORMS=cpu .venv/bin/python -m gnn test --model gatv2 \
   --checkpoint checkpoints/new_gatv2.msgpack \
   --calibration-data calib_data.json --conformal-coverage 0.9
 ```
@@ -406,17 +407,17 @@ ignored by Git and are not required to view saved demos.
 
 ### Run V3, then open the website
 
-In [two_layer_corridor_v3.json](planning/examples/two_layer_corridor_v3.json),
+In [two_layer_corridor_v3.json](examples/two_layer_corridor_v3.json),
 set `checkpoint` and `calibration` to your files. Configure robot count,
 particles, iterations, steps, dt and required robustness under `experiment`.
 `planner` holds the cost weights and physical bounds; `passage_centers` holds
 the two wall-layer x coordinates. `experiment.corridor_width` is the opening width.
 
 ```bash
-JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \
-  --scenario planning/examples/two_layer_corridor_v3.json \
+JAX_PLATFORMS=cpu .venv/bin/python -m planning.run_corridor \
+  --scenario examples/two_layer_corridor_v3.json \
   --optimizers svgd mppi --output reports/trials/local/v3_comparison
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/local/v3_comparison --html-only
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
@@ -433,14 +434,14 @@ public corridor CLI fixes SI and the generic comparison CLI uses SVGD.
 For 2D output first:
 
 ```bash
-.venv/bin/python -m planning.publish_corridor \
+.venv/bin/python -m visualization.publish_corridor \
   --input reports/trials/local/v3_comparison --2d-only
 ```
 
 For a 1080p 3D MP4 (requires Chrome/Chromium, Node ≥22, FFmpeg and internet):
 
 ```bash
-.venv/bin/python -m planning.render_corridor_3d \
+.venv/bin/python -m visualization.render_corridor_3d \
   --input reports/trials/local/v3_comparison/playback.html \
   --camera overview --fps 30 --output reports/trials/local/v3_comparison/svgd_3d.mp4
 ```
@@ -451,11 +452,11 @@ For a 1080p 3D MP4 (requires Chrome/Chromium, Node ≥22, FFmpeg and internet):
 | --- | --- |
 | [gnn/](gnn/) | Data loading, training, evaluation and GAT/GATv2 models |
 | [conformal/scores.py](conformal/scores.py) | Calibration scores, quantiles and lower bounds |
-| [planning/dynamics.py](planning/dynamics.py) | SI/DI rollouts, input projection and generic control sampling |
-| [planning/control_integrator_planner.py](planning/control_integrator_planner.py) | Shared costs, optimization and acceptance archive |
-| [planning/svgd_cp_planner.py](planning/svgd_cp_planner.py) | GNN scorer, smooth guidance, hard CP scoring and SVGD update |
-| [planning/mppi.py](planning/mppi.py) | MPPI-style weights and sampling |
-| [planning/examples/](planning/examples/) | Scenario settings and obstacle geometry |
+| [robot/](robot/) | SI/DI rollouts, input bounds and initial control sampling |
+| [planning/](planning/) | Communication graphs, trajectory costs, optimizers and acceptance checks |
+| [examples/](examples/) | Scenario settings and obstacle geometry |
+| [visualization/](visualization/) | Matplotlib playback, browser viewer, figures and video export |
+| [reports/](reports/) | Saved experiments, reports, and [demo library](reports/demos/index.html) |
 | [planning/README.md](planning/README.md) | Detailed planner workflows and experiments |
 | [docs/CLASSIFIER_REFERENCE.md](docs/CLASSIFIER_REFERENCE.md) | Model architecture, training settings, historical baselines and CP evaluation |
 | [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md) | Maintained code versus historical implementations |

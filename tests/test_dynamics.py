@@ -3,7 +3,7 @@ from dataclasses import replace
 import jax
 import jax.numpy as jnp
 import numpy as np
-from planning.dynamics import initial_controls, project_accelerations, rollout
+from robot.dynamics import initial_controls, project_accelerations, rollout
 from planning.svgd_cp_planner import PlannerConfig, communication_records, plan
 
 class DegreeScorer:

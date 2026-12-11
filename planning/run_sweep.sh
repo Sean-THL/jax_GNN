@@ -21,7 +21,7 @@ for robot_count in "${robots[@]}"; do
     for dt in "${sampling_times[@]}"; do
       dt_label=${dt/./p}
       JAX_PLATFORMS="${JAX_PLATFORMS:-cpu}" .venv/bin/python -m planning \
-        --scenario planning/examples/legacy_waypoint_scenario.json \
+        --scenario examples/legacy_waypoint_scenario.json \
         --robots "$robot_count" \
         --methods simple soft_degree gnn_cp_spsa \
         --connectivity-mode "$connectivity_mode" \

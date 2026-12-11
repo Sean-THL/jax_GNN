@@ -18,7 +18,7 @@ from planning.obstacles import obstacle_check
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenario',type=Path,default=Path('planning/examples/outward_coverage_v7.json'))
+    parser.add_argument('--scenario',type=Path,default=Path('examples/outward_coverage_v7.json'))
     parser.add_argument('--output',type=Path,default=Path('reports/trials/12-07/outward_coverage_v7'))
     parser.add_argument('--particles',type=int);parser.add_argument('--iterations',type=int)
     parser.add_argument('--optimizers',nargs='+',choices=['svgd','mppi'])

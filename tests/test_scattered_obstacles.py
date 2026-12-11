@@ -11,7 +11,7 @@ class ScatteredTests(unittest.TestCase):
         import json
         from pathlib import Path
         from planning.scattered_obstacles import configured_scene
-        setup=json.loads((Path(__file__).parents[1]/'planning/examples/scattered_obstacles_editable.json').read_text())
+        setup=json.loads((Path(__file__).parents[1]/'examples/scattered_obstacles_editable.json').read_text())
         s,g,c,w,b,rb=configured_scene(setup['geometry'])
         self.assertEqual(len(c),9)
         self.assertTrue(any(x==0 and y==0 for x,y,r in c))

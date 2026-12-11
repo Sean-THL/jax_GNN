@@ -3,7 +3,7 @@ import unittest
 import jax
 import jax.numpy as jnp
 import numpy as np
-from planning.dynamics import rollout_single_integrator,initial_controls,project_velocities
+from robot.dynamics import rollout_single_integrator,initial_controls,project_velocities
 from planning.collision_metrics import linear_separation
 from planning.svgd_cp_planner import PlannerConfig,plan
 from planning.single_integrator_planner import plan_single_integrator

@@ -80,7 +80,7 @@ def write_reports(output,rows,weights,seeds,setup):
         '- `planning/svgd_cp_planner.py::cp_cost`: discrete hard-graph CP bounds; these feed final acceptance in this study.',
         '- `planning/obstacles.py::obstacle_cost` and `planning/rectangles.py::wall_cost`: obstacle/workspace soft costs.',
         '- `planning/control_integrator_planner.py::plan_control_integrator`: hard acceptance and cheapest passing archive selection.',
-        '- `planning/examples/v1_no_path_collision_sweep.json`: new study defaults. Earlier configs keep their historical weights.',
+        '- `examples/v1_no_path_collision_sweep.json`: new study defaults. Earlier configs keep their historical weights.',
         '', '## Reproduce','', '```bash',
         'JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor_collision_sweep',
         '```', '', 'A case is saved in `weight_WEIGHT/seed_SEED/svgd.json`, with its own restart checkpoint. Re-running reuses exact matching completed cases and resumes unfinished checkpoints. Use a new output directory if source, model or settings change.']
@@ -89,7 +89,7 @@ def write_reports(output,rows,weights,seeds,setup):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenario',type=Path,default=Path('planning/examples/v1_no_path_collision_sweep.json'))
+    parser.add_argument('--scenario',type=Path,default=Path('examples/v1_no_path_collision_sweep.json'))
     parser.add_argument('--output',type=Path,default=Path('reports/trials/12-07/v1_no_path_collision_sweep'))
     parser.add_argument('--weights',type=float,nargs='+');parser.add_argument('--seeds',type=int,nargs='+')
     args=parser.parse_args();setup=json.loads(args.scenario.read_text());exp=setup['experiment']

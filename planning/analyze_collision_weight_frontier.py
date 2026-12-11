@@ -10,7 +10,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from planning.run_experiment import PROJECT
-from planning.dynamics import initial_controls,rollout
+from robot.dynamics import initial_controls,rollout
 from planning.collision_metrics import continuous_separation
 from planning.svgd_cp_planner import PlannerConfig,ConformalGraphScorer,_smooth_cost_single,make_smooth_cp_value_and_grad,cp_cost
 

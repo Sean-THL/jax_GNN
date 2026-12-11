@@ -5,7 +5,7 @@ from pathlib import Path
 from time import perf_counter
 import numpy as np
 from planning.collision_metrics import continuous_separation,linear_separation
-from planning.dynamics import initial_controls,rollout,rollout_single_integrator
+from robot.dynamics import initial_controls,rollout,rollout_single_integrator
 from planning.run_experiment import PROJECT,trajectory_summary
 from planning.svgd_cp_planner import PlannerConfig,ConformalGraphScorer,plan,cp_cost
 from planning.double_integrator_planner import plan_double_integrator

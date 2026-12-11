@@ -119,7 +119,7 @@ Movies follow one trajectory over physical time; they do not depict optimization
 cd /home/robin/Seans_Project/DASC/GNN-Based_r-robustness_multi_robot/jax_GNN
 JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_obstacle_trials --conditions obstacle
 JAX_PLATFORMS=cpu .venv/bin/python -m planning.report_obstacle_trials
-.venv/bin/python -m planning.visualize_obstacle_trials --combine
+.venv/bin/python -m visualization.visualize_obstacle_trials --combine
 ```
 
 Completed cases are reused; choose a different `--output` for a fresh study. Videos and preview PNGs are next to the case JSON files. `--all` renders baseline videos too. `validation.json` independently checks saved controls, SI rollout, speed limits, obstacle clearance and collision counts.
@@ -144,7 +144,7 @@ Completed cases are reused; choose a different `--output` for a fresh study. Vid
             text=text.replace('## Videos',section+'## Videos')
             text=text.replace('planning.run_obstacle_trials --conditions obstacle',f'planning.run_obstacle_trials --conditions obstacle --obstacle-radius {radius:g} --individual-route-fraction {fraction:g} --bounded-seed-timing --record-split --output {args.root}')
             text=text.replace('planning.report_obstacle_trials\n',f'planning.report_obstacle_trials --root {args.root}\n')
-            text=text.replace('planning.visualize_obstacle_trials --combine',f'planning.visualize_obstacle_trials --root {args.root} --split-candidates --combine')
+            text=text.replace('visualization.visualize_obstacle_trials --combine',f'visualization.visualize_obstacle_trials --root {args.root} --split-candidates --combine')
             text+='\nSeed timing is bounded before velocity projection, preserving the proposed geometric route instead of moving it through the circle when clipping controls.\n'
     (args.root/'REPORT.md').write_text(text)
     print('\n'.join(table),flush=True)

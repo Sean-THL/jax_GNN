@@ -322,8 +322,8 @@ def build(output):
     deformation, then optimizes every robot's free controls.</p>
     <p><strong>Initial goal arrival is not a terminal constraint.</strong> Some seeds target goal positions,
     but projection and later optimization may change their endpoints.</p>
-    <p class="small">Sources: {link("planning/dynamics.py","rollouts and generic initialization")};
-    {link("planning/examples/leader_follower_spread_v6.json","V6 configuration")};
+    <p class="small">Sources: {link("robot/dynamics.py","rollouts and generic initialization")};
+    {link("examples/leader_follower_spread_v6.json","V6 configuration")};
     {link("planning/leader_follower_spread.py","leader–follower proposals")}.</p>
     """))
 
@@ -492,14 +492,14 @@ return archived best, or no feasible trajectory</pre>
     pages.append(page(10,"Repository map, reproduction and presentation",f"""
     {table(["Location","Role"],[
         [link("gnn/variants.py"),"Load/split data; train, evaluate and checkpoint."],
-        [link("planning/publish_corridor.py"),"Playback HTML and 2D exports; render_corridor_3d.py exports browser video."],
+        [link("visualization/publish_corridor.py"),"Playback HTML and 2D exports; render_corridor_3d.py exports browser video."],
         [link("conformal/scores.py"),"Calibration scores, quantiles and bound rules."],
-        [link("planning/dynamics.py"),"SI/DI rollout, projection and generic control initialization."],
+        [link("robot/dynamics.py"),"SI/DI rollout, projection and generic control initialization."],
         [link("planning/svgd_cp_planner.py"),"Scorer, smooth guidance, base costs and SVGD kernel update."],
         [link("planning/control_integrator_planner.py"),"Shared SI/DI objective, update loop, acceptance and archive."],
         [link("planning/run_corridor.py"),"Task runner, saved metrics and reference generation."],
         [link("planning/robust_growth.py"),"Fixed/adaptive continuous SI graph certificates."],
-        [link("planning/examples/"),"Generic CLI: adversary_bound F → r = 2F + 1. Task runner: explicit required r."],
+        [link("examples/"),"Generic CLI: adversary_bound F → r = 2F + 1. Task runner: explicit required r."],
     ],"compact")}
     <h3>Training and evaluation</h3>
     <pre>JAX_PLATFORMS=cuda .venv/bin/python -m gnn train --model gatv2
@@ -510,9 +510,9 @@ JAX_PLATFORMS=cuda .venv/bin/python -m gnn test --model gatv2 \\
     Models are not required for saved playback.</p>
     <h3>Run a new V6 trial and publish its playback</h3>
     <pre>JAX_PLATFORMS=cuda .venv/bin/python -m planning.run_corridor \\
-  --scenario planning/examples/leader_follower_spread_v6.json \\
+  --scenario examples/leader_follower_spread_v6.json \\
   --output reports/trials/local/v6_new
-.venv/bin/python -m planning.publish_corridor \\
+.venv/bin/python -m visualization.publish_corridor \\
   --input reports/trials/local/v6_new --results svgd reference --html-only
 python3 -m http.server 8080 --bind 127.0.0.1</pre>
     <p class="small">Open http://127.0.0.1:8080/reports/trials/local/v6_new/playback.html.

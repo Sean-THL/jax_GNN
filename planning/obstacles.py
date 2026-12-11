@@ -51,7 +51,7 @@ def detour_controls(start,goal,particles,steps,config,seed=42,individual_fractio
     Segment clearance is checked again after discretization and speed projection.
     """
     from scipy.sparse.csgraph import dijkstra
-    from planning.dynamics import project_velocities
+    from robot.dynamics import project_velocities
     if not 0<=waiting_fraction<=1 or lane_width<0:raise ValueError('invalid waiting fraction or lane width')
     if not 0<=individual_fraction<=1:raise ValueError('individual_fraction must be between zero and one')
     if len(config.circular_obstacles)!=1:raise ValueError('detour initializer requires exactly one circle')

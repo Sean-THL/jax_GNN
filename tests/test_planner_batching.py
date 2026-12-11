@@ -4,7 +4,7 @@ from unittest.mock import patch
 import jax
 import jax.numpy as jnp
 import numpy as np
-from planning.dynamics import rollout
+from robot.dynamics import rollout
 from planning.double_integrator_planner import bounded_value_and_grad
 from planning.svgd_cp_planner import ConformalGraphScorer,PlannerConfig,_smooth_cost_single
 

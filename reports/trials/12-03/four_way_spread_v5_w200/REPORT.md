@@ -63,8 +63,8 @@ for this certificate. Earlier scenarios retain their default filters.
 
 Implementation: [growth certificate](../../../../planning/robust_growth.py),
 [task generation and metrics](../../../../planning/four_way_spread.py),
-[strong configuration](../../../../planning/examples/four_way_spread_v5.json),
-[weight-5 configuration](../../../../planning/examples/four_way_spread_v5_w5.json).
+[strong configuration](../../../../examples/four_way_spread_v5.json),
+[weight-5 configuration](../../../../examples/four_way_spread_v5_w5.json).
 
 ## Playback
 

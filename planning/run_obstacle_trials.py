@@ -9,7 +9,7 @@ import numpy as np
 from scipy.sparse.csgraph import connected_components
 from planning.svgd_cp_planner import PlannerConfig,ConformalGraphScorer,communication_records
 from planning.control_integrator_planner import plan_control_integrator
-from planning.dynamics import initial_controls
+from robot.dynamics import initial_controls
 from planning.obstacles import detour_controls,obstacle_check,waiting_summary
 from planning.collision_metrics import linear_separation
 
