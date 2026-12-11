@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-02",
+  "theme": "soft off-white; subtle grey grid; white panels",
+  "presentation": "compact metrics with expandable details",
+  "source_trajectories": [
+    {
+      "optimizer": "svgd",
+      "source": "reports/trials/11-24/corridor_flow/svgd.json",
+      "sha256": "1a911ab85b032b136f661ed5d9c764b1bcf82ef3fb558feceeb99f2f959d7cd3",
+      "coordinates_and_controls_identical": true
+    },
+    {
+      "optimizer": "mppi",
+      "source": "reports/trials/11-24/corridor_flow/mppi.json",
+      "sha256": "8ea59da87288b2a8647afbf60d321b2b2903178ebd045ebb86b4d34fc0e68610",
+      "coordinates_and_controls_identical": true
+    }
+  ],
+  "browser_audit": {
+    "checks": [
+      {
+        "name": "panels within 1920x1080",
+        "pass": true
+      },
+      {
+        "name": "HUD clears controls at 1920",
+        "pass": true
+      },
+      {
+        "name": "panels within 1366x768",
+        "pass": true
+      },
+      {
+        "name": "HUD clears controls at 1366",
+        "pass": true
+      },
+      {
+        "name": "planner tabs",
+        "pass": true
+      },
+      {
+        "name": "expandable metrics",
+        "pass": true
+      },
+      {
+        "name": "all robots arrived",
+        "pass": true
+      },
+      {
+        "name": "playback advances",
+        "pass": true
+      },
+      {
+        "name": "first-person reticle",
+        "pass": true
+      },
+      {
+        "name": "no runtime errors",
+        "pass": true
+      }
+    ],
+    "errors": []
+  },
+  "html_sha256": "212dc37c5461520ad66f3560dcc903930134621ae31a533648b4b1e637331b8d",
+  "reference": "https://joonlee16.github.io/playground/strong-r-cbf.html",
+  "videos": [
+    {
+      "method": "svgd",
+      "file": "svgd_light.mp4",
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30/1",
+      "duration": "16.033333",
+      "nb_frames": "481"
+    },
+    {
+      "method": "mppi",
+      "file": "mppi_light.mp4",
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30/1",
+      "duration": "16.033333",
+      "nb_frames": "481"
+    }
+  ],
+  "browser_render_errors": 0
+}

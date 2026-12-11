@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "name": "seven rendered pillars",
+      "pass": true
+    },
+    {
+      "name": "persistent path mode",
+      "pass": true
+    },
+    {
+      "name": "all 50 paths enabled",
+      "pass": true
+    },
+    {
+      "name": "individual path colours",
+      "pass": true
+    },
+    {
+      "name": "paths retain history from start",
+      "pass": true
+    },
+    {
+      "name": "rewind hides future segments",
+      "pass": true
+    },
+    {
+      "name": "complete paths contain all waypoints",
+      "pass": true
+    },
+    {
+      "name": "path toggle hides paths",
+      "pass": true
+    },
+    {
+      "name": "focus retains all flown paths",
+      "pass": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

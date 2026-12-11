@@ -1,0 +1,32 @@
+[
+  {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 415.06361705600284,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 42,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 269,
+    "minimum_separation_m": 0.000974353848402392,
+    "goal_mean_error_m": 0.008405472854619834,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 1100,
+    "shown_trajectory": "accepted selection"
+  },
+  {
+    "optimizer": "mppi",
+    "status": "feasible",
+    "solving_seconds": 376.3392073040013,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 42,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 272,
+    "minimum_separation_m": 0.0008984583737651317,
+    "goal_mean_error_m": 2.818619950472165e-06,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 111,
+    "shown_trajectory": "accepted selection"
+  }
+]

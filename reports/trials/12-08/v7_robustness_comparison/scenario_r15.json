@@ -1,0 +1,110 @@
+{
+  "description": "Matched V7 comparison: required robustness 15; shared starts, controls, targets and budget.",
+  "checkpoint": "checkpoints/full_run_xK0R3I/new_gatv2.msgpack",
+  "calibration": "calib_data.json",
+  "experiment": {
+    "robots": 50,
+    "particles": 40,
+    "iterations": 8,
+    "steps": 320,
+    "sampling_time": 0.05,
+    "required_robustness": 15,
+    "seed": 42,
+    "mppi_noise": 0.08,
+    "mppi_temperature": 1.0
+  },
+  "planner": {
+    "communication_radius": 3.0,
+    "minimum_separation": 0.25,
+    "maximum_speed": 3.0,
+    "sampling_time": 0.05,
+    "required_robustness": 15,
+    "connectivity_mode": "smooth",
+    "connectivity_sigma": null,
+    "cp_kind": "one_sided",
+    "cp_coverage": 0.9,
+    "cp_weight": 5.0,
+    "goal_weight": 0.0,
+    "path_weight": 0.05,
+    "collision_weight": 1000.0,
+    "speed_weight": 10.0,
+    "degree_weight": 2.0,
+    "smooth_temperature": 0.1,
+    "svgd_step_size": 0.01,
+    "cp_smoothing": 0.1,
+    "cp_directions": 2,
+    "cp_gradient": "autodiff",
+    "fixed_goal": false,
+    "dynamics": "single_integrator",
+    "maximum_acceleration": 1.0,
+    "initial_velocity": [
+      0.0,
+      0.0
+    ],
+    "goal_velocity": [
+      0.0,
+      0.0
+    ],
+    "terminal_velocity_weight": 2.0,
+    "control_weight": 0.01,
+    "robot_radius": 0.1,
+    "collision_filter": false,
+    "block_communication": true,
+    "control_rate_weight": 1.0,
+    "spread_weight": 0.0,
+    "adaptive_robust_core": true,
+    "goal_mask": [],
+    "robust_core": []
+  },
+  "coverage": {
+    "targets": [
+      [
+        6.0,
+        0.0
+      ],
+      [
+        0.0,
+        6.0
+      ],
+      [
+        -6.0,
+        0.0
+      ],
+      [
+        0.0,
+        -6.0
+      ]
+    ],
+    "center": [
+      0.0,
+      0.0
+    ],
+    "weight": 100.0,
+    "temperature": 1.0,
+    "spacing": 0.7,
+    "crowding_weight": 5.0,
+    "centering_weight": 4.0,
+    "balance_weight": 1.0
+  },
+  "sampling": {
+    "initial_radius": 1.35,
+    "minimum_separation": 0.26,
+    "maximum_extension": 6.0
+  },
+  "optimizers": [
+    "svgd"
+  ],
+  "visualization": {
+    "version": "V7",
+    "title": "Every drone seeks outward coverage",
+    "persistent_paths": true,
+    "default_camera": "group",
+    "fit_swarm": true,
+    "flow_label": "Outward > 0.1 m / near target",
+    "overview_position": [
+      9,
+      16,
+      16
+    ]
+  }
+}

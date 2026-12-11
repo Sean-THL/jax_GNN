@@ -1,0 +1,25 @@
+{
+  "version": "V8",
+  "description": "Saved V1 no-path SI corridor trials; no new planning run. Baseline and best-tested weight by mean overlap pairs across the three seeds.",
+  "sources": {
+    "baseline": {
+      "source": "reports/trials/12-07/v1_no_path_collision_sweep/weight_1000/seed_42/svgd.json",
+      "sha256": "b191b88fc3e93cb3682b8ec0cfc3a3e39d5ba1bab4f3f50fdce18d64e20c9375",
+      "weight": 1000,
+      "seed": 42
+    },
+    "best_tested": {
+      "source": "reports/trials/12-07/v1_no_path_collision_sweep/weight_10000/seed_42/svgd.json",
+      "sha256": "74f66aad5b2549ec2778e1e7be3e765780a39775443fb9d32990c7488d11b353",
+      "weight": 10000,
+      "seed": 42
+    }
+  },
+  "study": "reports/trials/12-07/v1_no_path_collision_sweep/REPORT.md",
+  "files": {
+    "playback.html": "da7f7d0495390f76a3ff6ae5d2e7a5567366e770efce3021753260ec90f5d267",
+    "svgd_w1000.mp4": "9919bb62e549e20b8bf5d19d9ce08668c73e432658eedc583a97fbbbb7f0ff2a",
+    "poster.png": "f78a45ab18e6eac7193516530414c97b9063875108aad6d34bb981fef625f5dd",
+    "README.md": "8fe90141c4919623b1b4367d0c4a814009da0083340ffc0ca5a5c0b5a83f3c81"
+  }
+}

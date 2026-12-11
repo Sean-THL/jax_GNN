@@ -1,0 +1,53 @@
+[
+  {
+    "case": "r10_obstacle",
+    "route_sides": {
+      "two_sided": true,
+      "robots_routed_top": 29,
+      "robots_routed_bottom": 21,
+      "waypoint": 160,
+      "time_s": 8.0,
+      "top_count": 24,
+      "bottom_count": 18
+    },
+    "rollout_max_error_m": 1.969635486531729e-05,
+    "passes_final_filters": false,
+    "minimum_cp_bound": 10,
+    "minimum_degree": 12,
+    "maximum_components": 2
+  },
+  {
+    "case": "r20_obstacle",
+    "route_sides": {
+      "two_sided": true,
+      "robots_routed_top": 29,
+      "robots_routed_bottom": 21,
+      "waypoint": 155,
+      "time_s": 7.75,
+      "top_count": 27,
+      "bottom_count": 20
+    },
+    "rollout_max_error_m": 1.976191997243859e-05,
+    "passes_final_filters": false,
+    "minimum_cp_bound": 11,
+    "minimum_degree": 14,
+    "maximum_components": 2
+  },
+  {
+    "case": "r25_obstacle",
+    "route_sides": {
+      "two_sided": true,
+      "robots_routed_top": 29,
+      "robots_routed_bottom": 21,
+      "waypoint": 152,
+      "time_s": 7.6000000000000005,
+      "top_count": 28,
+      "bottom_count": 20
+    },
+    "rollout_max_error_m": 1.73240900025462e-05,
+    "passes_final_filters": false,
+    "minimum_cp_bound": 11,
+    "minimum_degree": 16,
+    "maximum_components": 2
+  }
+]

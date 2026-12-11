@@ -1,0 +1,36 @@
+{
+  "verification_full_horizon": {
+    "planner_status": "feasible",
+    "task_status": "goals_reached",
+    "stages": {
+      "geometry_precheck": true,
+      "optimizer": true,
+      "final_filter": true
+    },
+    "solving_seconds": 17.256064664000007,
+    "rollout_max_error_m": 9.03587639905501e-07,
+    "minimum_cp_bound": 22,
+    "arrived_robots": 50,
+    "physical_overlap_pairs": 207
+  },
+  "verification_cp_rejection": {
+    "planner_status": "no_feasible_trajectory",
+    "task_status": "not_evaluated_no_accepted_plan",
+    "stages": {
+      "geometry_precheck": true,
+      "optimizer": true,
+      "final_filter": true
+    },
+    "solving_seconds": 12.789994855999993
+  },
+  "verification_blocked_final": {
+    "planner_status": "not_run_geometry_precheck",
+    "task_status": "unreachable_geometry",
+    "stages": {
+      "geometry_precheck": true,
+      "optimizer": false,
+      "final_filter": false
+    },
+    "solving_seconds": 0.0
+  }
+}

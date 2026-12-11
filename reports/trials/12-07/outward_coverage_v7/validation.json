@@ -1,0 +1,14 @@
+{
+  "dynamics_residual_m": 1.1902302503611836e-07,
+  "maximum_velocity_mps": 0.10346880712379172,
+  "replayed_certificate_intervals": 320,
+  "tests_passed": 123,
+  "source_sha256": {
+    "planning/outward_coverage.py": "aed6c3673e3e26d4b6b7007e7898dc4af0613afdd749604d8e4943fc59da2c46",
+    "planning/run_outward_coverage.py": "7395301bb56e602adfd5c034273513ef032511946af9338e60eaa66ce94a0987",
+    "planning/examples/outward_coverage_v7.json": "dbca2d09653516f825eb1c3e82cbffb305b5cf4aa51f91bbade4c6c359b43e99",
+    "planning/control_integrator_planner.py": "50473935a2f5a4aa8d8618343972297883f849aaf600972b7f335efe3cf1b8c4",
+    "checkpoints/full_run_xK0R3I/new_gatv2.msgpack": "d68f5a7188831b67a4add6b26cd38d091a62697d0b78ee26398a6fdde2344855",
+    "calib_data.json": "81c9db89e3420dda33a43b81d9d371c415dac1f7fe454d05460eb8170bb53357"
+  }
+}

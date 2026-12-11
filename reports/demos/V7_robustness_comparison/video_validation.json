@@ -1,0 +1,18 @@
+{
+  "programs": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "30/1",
+      "nb_frames": "571"
+    }
+  ],
+  "format": {
+    "duration": "19.034000",
+    "size": "870360"
+  },
+  "video_sha256": "17ad7ace412bdc8bc6a6133e1facae36157d6a55633c851f4cb3c62f3fc792a1",
+  "encoded_final_frame_reviewed": true
+}

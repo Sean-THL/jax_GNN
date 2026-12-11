@@ -1,0 +1,382 @@
+{
+  "slides": 28,
+  "total_seconds": 1118,
+  "clock_samples": 559,
+  "checks": [
+    {
+      "slide": "title",
+      "local": 4,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "roadmap",
+      "local": 15,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "motivation",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "robustness",
+      "local": 25,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "pipeline",
+      "local": 35,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "data",
+      "local": 17.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "gnn",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "jax",
+      "local": 17.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "calibration",
+      "local": 25,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "cp-scope",
+      "local": 15,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "particles",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "dynamics",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "constraints",
+      "local": 17.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "cost",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "smooth-graph",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "gradient",
+      "local": 25,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "svgd",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 10,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "methods",
+      "local": 17.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "acceptance",
+      "local": 22.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "scenarios",
+      "local": 20,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "corridor-setup",
+      "local": 20,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "corridor-results",
+      "local": 25,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "corridor-packing",
+      "local": 20,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-design",
+      "local": 20,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 22,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "next-questions",
+      "local": 17.5,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "discussion",
+      "local": 15,
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    }
+  ],
+  "frames": [
+    {
+      "slide": "pipeline",
+      "local": 2,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "pipeline",
+      "local": 14,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "pipeline",
+      "local": 25,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "pipeline",
+      "local": 35,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 0.2,
+      "media": [
+        {
+          "clip": "optimizer-team",
+          "time": 0.2,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 10,
+      "media": [
+        {
+          "clip": "optimizer-team",
+          "time": 10,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 17.7,
+      "media": [
+        {
+          "clip": "optimizer-team",
+          "time": 17.7,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 18.5,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "optimizer-recording",
+      "local": 30,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 0.2,
+      "media": [
+        {
+          "clip": "coverage",
+          "time": 0.2,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 8,
+      "media": [
+        {
+          "clip": "coverage",
+          "time": 8,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 15.7,
+      "media": [
+        {
+          "clip": "coverage",
+          "time": 15.7,
+          "ready": 4
+        }
+      ],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 16.5,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    },
+    {
+      "slide": "spread-result",
+      "local": 30,
+      "media": [],
+      "outside": [],
+      "collide": [],
+      "textOutside": []
+    }
+  ],
+  "talkBoundary": {
+    "slide": "title",
+    "state": "paused",
+    "elapsed": 7.999
+  },
+  "timedBoundary": {
+    "slide": "roadmap",
+    "state": "playing"
+  },
+  "paused": "paused",
+  "resumed": "playing",
+  "video": {
+    "time": 0.652793,
+    "ready": 4,
+    "error": null
+  },
+  "malformed": 0,
+  "endState": {
+    "state": "ended",
+    "slide": "discussion",
+    "elapsed": 1118
+  },
+  "replay": "title",
+  "recordMode": {
+    "mode": "Timed mode",
+    "state": "playing"
+  },
+  "externalRequests": [],
+  "errors": []
+}

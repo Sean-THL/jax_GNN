@@ -1,0 +1,72 @@
+{
+  "version": "V6",
+  "description": "Four outward leaders and 46 free followers, SI and global r=10 with adaptive interval certificates.",
+  "scenario": "planning/examples/leader_follower_spread_v6.json",
+  "sources": {
+    "svgd": {
+      "file": "reports/trials/12-04/leader_follower_spread_v6/svgd.json",
+      "sha256": "a2a3726a904054714c88166102243db4f3d20fca465eada9bb887ba6e1dd7386"
+    },
+    "reference": {
+      "file": "reports/trials/12-04/leader_follower_spread_v6/reference.json",
+      "sha256": "bcc7dda77d2307b9684a6b2cf4f42c2d042884d1c54a11839fa045c8714e46d6"
+    }
+  },
+  "summary": {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 160.91380799799663,
+    "minimum_cp_bound": 18,
+    "minimum_degree": 17,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 0,
+    "minimum_separation_m": 0.2198965904417038,
+    "goal_mean_error_m": 3.0908349940484494,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 0,
+    "accepted_candidates": 145,
+    "shown_trajectory": "accepted selection",
+    "initial_area_m2": 3.72657494636215,
+    "final_area_m2": 17.743227449841285,
+    "initial_diameter_m": 2.8190279766550814,
+    "final_diameter_m": 6.118790765347176,
+    "certified_r": 10,
+    "continuous_robustness_certified": true,
+    "leader_count": 4,
+    "follower_count": 46,
+    "leader_mean_outward_m": 1.9351900153458272,
+    "follower_rms_displacement_m": 0.7297205308901462,
+    "distinct_certificate_cores": 46
+  },
+  "certificate": {
+    "kind": "clique_core_plus_r_neighbor_growth_on_interval_support",
+    "core_selection": "adaptive",
+    "core_size": 19,
+    "distinct_core_sets": 46,
+    "continuous_time": true
+  },
+  "reference_summary": {
+    "optimizer": "reference",
+    "status": "reference_only",
+    "solving_seconds": 0.0,
+    "minimum_cp_bound": 0,
+    "minimum_degree": 0,
+    "maximum_components": 5,
+    "shown_trajectory": "unconstrained reference; not an accepted plan"
+  },
+  "presentation": {
+    "main_camera": "group; auto-fit to swarm extent",
+    "overview_camera": "overview",
+    "reference_camera": "overview",
+    "role_colors": "blue leaders / coral followers",
+    "visible_goals": "leaders only"
+  },
+  "files": {
+    "playback.html": "cde98d8cc0ba5b927e4144c5b13c0602ce66e815b385cab519c26be1e32e2018",
+    "poster.png": "834e658ae85321e7b4e278ce92c7fe9d5b4de966592a4243d802537d2e0d12d3",
+    "reference_poster.png": "b566fc039c13a11f9738e477166d3224a216b6e46d5ec7f2bc90422a19b31f36",
+    "svgd_v6.mp4": "5263106f2fba390c9abeb098aed7c408adeffe2a8a29f05e054378b54d1f9d1a",
+    "svgd_v6_overview.mp4": "6b72f6de3a55e46b20e282e8a8dd7791f367ce491dec4b19ec6ad5a5cd28d51d",
+    "reference_v6.mp4": "567d309dfba82f3ffac3d63133547ba1fd3eb807519686b56019c4b4f9a2c115"
+  }
+}

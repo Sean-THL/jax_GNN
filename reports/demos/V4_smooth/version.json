@@ -1,0 +1,72 @@
+{
+  "version": "V4 smooth",
+  "description": "New SI queued-motion trial with smooth proposal ramps and control-rate penalty; original V4 preserved.",
+  "source": "reports/trials/12-03/v4_smooth/svgd.json",
+  "source_sha256": "c6c970bc5f9c5289dd2cec5e7ecb3d7352afa5c2c072023d3c7fabb7b97a8cc2",
+  "scenario": "planning/examples/original_corridor_v4_smooth.json",
+  "summary": {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 35.49795040799836,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 31,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 167,
+    "minimum_separation_m": 6.992251419402354e-05,
+    "goal_mean_error_m": 0.008143066547210174,
+    "queue_wait_robot_seconds": 1.2000000000000002,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 64,
+    "shown_trajectory": "accepted selection"
+  },
+  "motion_comparison": {
+    "original": {
+      "max_velocity_jump_mps": 2.4250104153683054,
+      "rms_velocity_change_rate": 3.030979228903046,
+      "mean_squared_velocity_change_rate": 9.186835086041704,
+      "summary": {
+        "optimizer": "svgd",
+        "status": "feasible",
+        "solving_seconds": 369.21496076100084,
+        "minimum_cp_bound": 22,
+        "minimum_degree": 34,
+        "maximum_components": 1,
+        "physical_overlap_pairs": 178,
+        "minimum_separation_m": 0.002129871447353508,
+        "goal_mean_error_m": 0.009533205909219338,
+        "queue_wait_robot_seconds": 17.25,
+        "final_arrived_robots": 50,
+        "accepted_candidates": 790,
+        "shown_trajectory": "accepted selection"
+      },
+      "max_velocity_jump_with_boundary_mps": 2.4250104153683054
+    },
+    "smooth": {
+      "max_velocity_jump_mps": 0.2072095461754308,
+      "rms_velocity_change_rate": 0.9839840200712583,
+      "mean_squared_velocity_change_rate": 0.9682245517555945,
+      "summary": {
+        "optimizer": "svgd",
+        "status": "feasible",
+        "solving_seconds": 35.49795040799836,
+        "minimum_cp_bound": 22,
+        "minimum_degree": 31,
+        "maximum_components": 1,
+        "physical_overlap_pairs": 167,
+        "minimum_separation_m": 6.992251419402354e-05,
+        "goal_mean_error_m": 0.008143066547210174,
+        "queue_wait_robot_seconds": 1.2000000000000002,
+        "final_arrived_robots": 50,
+        "accepted_candidates": 64,
+        "shown_trajectory": "accepted selection"
+      },
+      "max_velocity_jump_with_boundary_mps": 0.4642519012387361
+    }
+  },
+  "notes": "16 particles and 3 updates versus original 100 and 10; not a matched-budget performance benchmark. Goals, robot-pair avoidance and control-rate cost remain soft. CP predictions on occluded graphs are unvalidated.",
+  "files": {
+    "playback.html": "0330523189c65489fefd62b066b2cd8b47019adab86f90553a5668383fc32f70",
+    "poster.png": "82b75afe932466443a5809176d5cc909da0c2b426dd39972f443b9706460899c",
+    "svgd_smooth.mp4": "ff2186b43c16818616ce734bed511f18bc56931fcd06c723cd1ba40a8a104179"
+  }
+}

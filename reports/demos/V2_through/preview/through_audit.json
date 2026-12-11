@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "name": "seven pillar meshes",
+      "pass": true
+    },
+    {
+      "name": "two border obstacle meshes",
+      "pass": true
+    },
+    {
+      "name": "all 50 persistent paths",
+      "pass": true
+    },
+    {
+      "name": "50 path colours",
+      "pass": true
+    },
+    {
+      "name": "history starts at launch",
+      "pass": true
+    },
+    {
+      "name": "rewind hides future paths",
+      "pass": true
+    },
+    {
+      "name": "all saved waypoints retained",
+      "pass": true
+    },
+    {
+      "name": "all robots arrive",
+      "pass": true
+    },
+    {
+      "name": "verified through-field result shown",
+      "pass": true
+    },
+    {
+      "name": "path toggle",
+      "pass": true
+    },
+    {
+      "name": "no runtime errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

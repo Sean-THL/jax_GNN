@@ -1,0 +1,52 @@
+{
+  "version": "V4",
+  "description": "Original queued corridor trial presented in the light 3D viewer; no new solve.",
+  "sources": {
+    "svgd": {
+      "file": "reports/trials/11-23/corridor/svgd.json",
+      "sha256": "76af4de43ba89c288960a1d48657ca31a73548f76747434dd3f13e2a4fa98f25",
+      "summary": {
+        "optimizer": "svgd",
+        "status": "feasible",
+        "solving_seconds": 369.21496076100084,
+        "minimum_cp_bound": 22,
+        "minimum_degree": 34,
+        "maximum_components": 1,
+        "physical_overlap_pairs": 178,
+        "minimum_separation_m": 0.002129871447353508,
+        "goal_mean_error_m": 0.009533205909219338,
+        "queue_wait_robot_seconds": 17.25,
+        "final_arrived_robots": 50,
+        "accepted_candidates": 790,
+        "shown_trajectory": "accepted selection"
+      }
+    },
+    "mppi": {
+      "file": "reports/trials/11-23/corridor/mppi.json",
+      "sha256": "83d4ca8748c4b5e00fd9d90e8f531959a5f73ed68aaa939113daa9c00cfbdcd8",
+      "summary": {
+        "optimizer": "mppi",
+        "status": "feasible",
+        "solving_seconds": 410.3542233040025,
+        "minimum_cp_bound": 22,
+        "minimum_degree": 31,
+        "maximum_components": 1,
+        "physical_overlap_pairs": 173,
+        "minimum_separation_m": 0.0011628844720814097,
+        "goal_mean_error_m": 1.636882123577858e-05,
+        "queue_wait_robot_seconds": 17.25,
+        "final_arrived_robots": 50,
+        "accepted_candidates": 91,
+        "shown_trajectory": "accepted selection"
+      }
+    }
+  },
+  "scenario": "planning/examples/original_corridor_v4.json",
+  "notes": "Waiting is seeded in the proposals, not a reactive controller. Goals and robot-pair avoidance remain soft. CP predictions on wall-occluded graphs are unvalidated.",
+  "files": {
+    "playback.html": "b87bd26968e897795e83a0983f4b69db8f0e8f28cba0566c25a92bdcf025e3e4",
+    "poster.png": "30fb060c2882f7b9cac8ea04028b60b7f0c1b2cc4c59ecf385badc097a7c3796",
+    "svgd_v4.mp4": "0f6271ac5dcd1a2e6b781a8653026a71e0408c829dfa1dc558a45b1609c8d2f8",
+    "mppi_v4.mp4": "ef35db5ad9de7e90c8e2913533e9cbd78e76a8a913f8172e5248af7864171863"
+  }
+}

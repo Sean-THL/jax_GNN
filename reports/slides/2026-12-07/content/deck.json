@@ -1,0 +1,115 @@
+{
+  "title": "GNN\u2013CP Multi-Robot Planning",
+  "shortTitle": "GNN\u2013CP Multi-Robot Planning",
+  "footer": "GNN\u2013CP Multi-Robot Planning",
+  "authors": [],
+  "logos": [],
+  "duration": 180,
+  "slides": [
+    {
+      "id": "title",
+      "title": "Learning robustness for multi-robot planning",
+      "chapter": "",
+      "duration": 8,
+      "source": "01-title.html"
+    },
+    {
+      "id": "motivation",
+      "title": "Connected does not mean robust",
+      "chapter": "Problem",
+      "duration": 8,
+      "source": "02-motivation.html"
+    },
+    {
+      "id": "pipeline",
+      "title": "Train once, then search complete trajectories",
+      "chapter": "Pipeline",
+      "duration": 14,
+      "source": "03-pipeline.html"
+    },
+    {
+      "id": "training",
+      "title": "Train a graph-level robustness classifier",
+      "chapter": "Offline learning",
+      "duration": 12,
+      "source": "04-training.html"
+    },
+    {
+      "id": "calibration",
+      "title": "CP corrects the hard-graph prediction",
+      "chapter": "Conformal prediction",
+      "duration": 14,
+      "source": "05-calibration.html"
+    },
+    {
+      "id": "controls",
+      "title": "One particle contains controls for every robot",
+      "chapter": "Dynamics and horizon",
+      "duration": 12,
+      "source": "06-controls.html"
+    },
+    {
+      "id": "cost",
+      "title": "The cost balances the task and network",
+      "chapter": "Objective",
+      "duration": 14,
+      "source": "07-cost.html"
+    },
+    {
+      "id": "gradient",
+      "title": "Smooth graphs provide a movement gradient",
+      "chapter": "Differentiation",
+      "duration": 12,
+      "source": "08-gradient.html"
+    },
+    {
+      "id": "optimizers",
+      "title": "SVGD and MPPI update the same joint plans",
+      "chapter": "Optimization",
+      "duration": 10,
+      "source": "09-optimizers.html"
+    },
+    {
+      "id": "acceptance",
+      "title": "Filter every candidate, then select by cost",
+      "chapter": "Acceptance",
+      "duration": 14,
+      "source": "10-acceptance.html"
+    },
+    {
+      "id": "comparison",
+      "title": "Four cost methods, separate from the optimizer",
+      "chapter": "Comparison",
+      "duration": 10,
+      "source": "11-comparison.html"
+    },
+    {
+      "id": "scenarios",
+      "title": "Evaluate constrained travel and outward spread",
+      "chapter": "Demonstrations",
+      "duration": 10,
+      "source": "12-scenarios.html"
+    },
+    {
+      "id": "coverage-objective",
+      "title": "V7 gives every drone the same outward objective",
+      "chapter": "Outward coverage",
+      "duration": 14,
+      "source": "13-coverage-objective.html"
+    },
+    {
+      "id": "coverage-video",
+      "title": "V7: all 50 drones spread outward",
+      "chapter": "Recorded CUDA trial",
+      "duration": 16,
+      "source": "14-coverage-video.html"
+    },
+    {
+      "id": "results",
+      "title": "V7 preserves robustness while expanding the swarm",
+      "chapter": "Results",
+      "duration": 12,
+      "source": "15-results.html"
+    }
+  ]
+}

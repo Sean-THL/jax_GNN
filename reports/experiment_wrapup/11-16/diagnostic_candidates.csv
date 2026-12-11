@@ -1,0 +1,6 @@
+source,parent_id,variant,record_type,alias_of_selection,passes_final_filters,minimum_cp_bound,minimum_degree,maximum_components,route_top,route_bottom,robot_wait_seconds,obstacle_wait_seconds
+reports/trials/11-15/r10_staggered_small_robots/r10_obstacle.json,E096,two_sided_candidate,"candidate, not independent trial",False,False,11,15,2,29,21,,
+reports/trials/11-15/r10_staggered_small_robots/r10_obstacle.json,E096,waiting_candidate,"candidate, not independent trial",True,True,18,20,1,,,61.0,53.0
+reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/r10_obstacle.json,E097,two_sided_candidate,"candidate, not independent trial",False,False,10,12,2,29,21,,
+reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/r20_obstacle.json,E098,two_sided_candidate,"candidate, not independent trial",False,False,11,14,2,29,21,,
+reports/trials/11-15/single_integrator_obstacle_radius5_soft_collision/r25_obstacle.json,E099,two_sided_candidate,"candidate, not independent trial",False,False,11,16,2,29,21,,

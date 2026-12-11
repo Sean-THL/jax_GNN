@@ -1,0 +1,13 @@
+{
+  "name": "academic-video-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "export:video": "node scripts/export-video.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.11.0"
+  }
+}

@@ -1,0 +1,215 @@
+# Classifier training and evaluation reference
+
+Run all commands from the repository root. For the robot-planning overview and
+demos, see the [main README](../README.md).
+
+## Pipeline comparison
+
+| Pipeline | Convolution | Graph representation | Data split | Training behavior | Saved checkpoint | Evaluation set |
+| --- | --- | --- | --- | --- | --- | --- |
+| Historical GAT | `GATConv` | 50 nodes and 2,500 edge slots per graph, including placeholders | 80/20 split of `testing_data.json` | Fixed order, one-hot cross-entropy, up to 500 epochs | Final model and optimizer | The 20 graphs also used for early stopping |
+| Historical GATv2 | `GATv2Conv` | 50 nodes and 2,500 edge slots per graph, including placeholders | 80/20 split of `testing_data.json` | Fixed order, one-hot cross-entropy, up to 500 epochs | Final model and optimizer | The 20 graphs also used for early stopping |
+| Integrated GAT | `GATConv` | Actual nodes and edges with disconnected batch padding | 90/10 split of `training_data.json` | Shuffled batches, integer cross-entropy, up to 100 epochs | Best validation model | All graphs in the independent `testing_data.json` |
+| Integrated GATv2 | `GATv2Conv` | Actual nodes and edges with disconnected batch padding | 90/10 split of `training_data.json` | Shuffled batches, integer cross-entropy, up to 100 epochs | Best validation model | All graphs in the independent `testing_data.json` |
+
+The historical evaluation metrics are validation results because the same 20
+graphs control early stopping. They should not be compared directly with the
+integrated pipelines' independent test metrics.
+
+Joon's original `main` pipeline introduced actual-graph processing with
+`GATConv` and a fixed 70/10/20 split of the 100-graph dataset. The integrated
+pipeline retains that actual-node and actual-edge representation, adds GATv2,
+uses the larger `training_data.json` for training and validation, and reserves
+all of `testing_data.json` for independent evaluation.
+
+## Model architecture
+
+All four configurations use the same high-level classifier design so that the
+representation and attention layer can be compared fairly:
+
+- two node features: node degree and a constant value of 1;
+- one edge feature: binary 1 on graph edges by default, or equation-(7)
+  connectivity weights in the planner's smooth mode;
+- three graph attention layers with four attention heads;
+- 100 hidden features and layer normalization after each attention layer;
+- global mean pooling; and
+- a three-layer multilayer perceptron with 26 output classes.
+
+The integrated representation operates on each graph's real nodes and directed
+edges. Extra batch edges connect only to a dummy node, and extra nodes are
+excluded from graph pooling. This keeps padding from affecting attention or
+predictions while allowing JAX to reuse compiled functions.
+
+## Setup
+
+Use Python 3.12 and run the following commands from the repository root:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+unset PYTHONPATH  # useful when a ROS environment is active
+python -m pip install -r requirements.txt
+```
+
+The requirements install CPU JAX 0.8.0. NVIDIA GPU users should install the
+matching CUDA-enabled JAX package by following the
+[JAX installation guide](https://docs.jax.dev/en/latest/installation.html).
+
+## Data
+
+| File | Purpose | Tracked by Git |
+| --- | --- | --- |
+| `training_data.json` | Training and validation for the integrated pipelines | No; place it in the repository root |
+| `testing_data.json` | Independent evaluation for the integrated pipelines and the source of the historical 80/20 split | Yes |
+| `calib_data.json` | Optional conformal calibration | Yes |
+
+The tracked test file contains 100 graphs with 9–47 actual nodes. The larger
+training file is ignored by Git because of its size and must be supplied
+separately before an integrated training run.
+
+Each record must provide `degree`, `edge_index`, and `robustness`. Robustness
+labels must be integers in `[0, 25]`; values within 0.001 of an integer are
+rounded during loading. Input JSON files are never modified.
+
+## Train and evaluate
+
+### Integrated pipelines
+
+Train and test the compact GAT pipeline:
+
+```bash
+python -m gnn train --model gat
+python -m gnn test --model gat
+```
+
+Train and test the compact GATv2 pipeline:
+
+```bash
+python -m gnn train --model gatv2
+python -m gnn test --model gatv2
+```
+
+The default integrated configuration uses batch size 10, learning rate 0.005,
+seed 42, a 90/10 train/validation split, a 100-epoch limit, and early stopping
+patience of 15 epochs. It writes the best models to
+`checkpoints/new_gat.msgpack` and `checkpoints/new_gatv2.msgpack` with JSON
+metadata beside each checkpoint.
+
+For a quick end-to-end check with a subset of the training data:
+
+```bash
+python -m gnn train --model gatv2 --epochs 1 --limit 100
+python -m gnn test --model gatv2
+```
+
+Common training options include `--epochs`, `--patience`, `--batch-size`,
+`--learning-rate`, `--validation-fraction`, `--seed`, `--train-data`,
+`--checkpoint`, `--limit`, and `--no-jit`. Test scripts accept `--test-data`,
+`--checkpoint`, and `--batch-size`. Run a script with `--help` for the complete
+CLI reference.
+
+### Historical baselines
+
+The original padded GAT entry points remain available:
+
+```bash
+python -m gnn train --pipeline historical --model gat
+python -m gnn test --pipeline historical --model gat
+```
+
+The corresponding GATv2 baseline changes only the attention convolution:
+
+```bash
+python -m gnn train --pipeline historical --model gatv2
+python -m gnn test --pipeline historical --model gatv2
+```
+
+Their checkpoints are `checkpoints/historical_gat.msgpack` and
+`checkpoints/historical_gatv2.msgpack`; separate `.optimizer.msgpack` files
+contain their final optimizer states.
+
+Joon's fixed original pipeline is also retained. It keeps the original padded
+representation and 80/20 experiment design while correcting checkpoint and
+test-batching consistency:
+
+```bash
+python -m legacy.old_fixed_train
+python -m legacy.old_fixed_test
+```
+
+It saves its best validation checkpoint as
+`checkpoints/old_fixed_model.msgpack`. Its evaluation subset is also used for
+early stopping, so the reported result is not an independent test score.
+
+## Run the complete comparison
+
+Run the four public configurations sequentially:
+
+```bash
+mkdir -p checkpoints
+bash scripts/run_all_variants.sh
+```
+
+The script creates a unique directory under `checkpoints/full_run_*` and saves
+checkpoints and logs for every configuration. It defaults to CUDA; on a
+CPU-only system, run:
+
+```bash
+JAX_PLATFORMS=cpu bash scripts/run_all_variants.sh
+```
+
+Environment variables can override the shared settings:
+
+```bash
+BATCH_SIZE=32 BASELINE_EPOCHS=200 EPOCHS=200 bash scripts/run_all_variants.sh
+```
+
+For a controlled four-way experiment in which every model uses the integrated
+training engine and the same dataset split, run:
+
+```bash
+bash scripts/run_shared_variants.sh
+```
+
+## Conformal evaluation
+
+The integrated test scripts can report calibrated uncertainty through LAC
+prediction sets and one-sided lower bounds. For 90% desired marginal coverage:
+
+```bash
+python -m gnn test --model gat --conformal-coverage 0.9
+python -m gnn test --model gatv2 --conformal-coverage 0.9
+```
+
+Use `--calibration-data PATH` to select a different independent calibration
+file. The report includes calibration and test coverage, mean prediction-set
+size, one-sided lower-bound coverage, and any examples missed by the prediction
+sets. The coverage interpretation requires calibration and future graphs to be
+exchangeable.
+
+## Reported metrics
+
+Evaluation scripts report:
+
+- exact robustness accuracy;
+- the fraction of predictions less than or equal to the true robustness;
+- mean signed deviation (`actual - predicted`); and
+- accuracy within one and two robustness classes.
+
+The observed lower-bound rate is an empirical metric, not a mathematical
+guarantee. Use the conformal option when calibrated uncertainty bounds are
+required.
+
+## Repository structure
+
+| Path | Description |
+| --- | --- |
+| `gnn/variants.py` | Integrated training, evaluation, batching, and checkpointing |
+| `gnn/models/` | Current compact GAT and GATv2 models |
+| `gnn/dataset.py` | Current graph construction helper |
+| `conformal/scores.py` | Conformal prediction sets and one-sided lower bounds |
+| `planning/` | SVGD planner, experiment runner, example scenario, and pipeline diagram |
+| `legacy/` | Historical padded pipeline, fixed original baseline, and older variant |
+| `tests/` | Tests grouped away from runtime modules |
+| `scripts/run_all_variants.sh` | End-to-end comparison using public entry points |
+| `scripts/run_shared_variants.sh` | Matched-settings comparison using the integrated engine |

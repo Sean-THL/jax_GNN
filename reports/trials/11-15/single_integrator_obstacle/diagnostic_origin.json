@@ -1,0 +1,20 @@
+[
+  {
+    "case": "r10_obstacle",
+    "matches_initial_seed": false,
+    "closest_initial_particle": 88,
+    "maximum_control_difference": 0.017735958099365234
+  },
+  {
+    "case": "r20_obstacle",
+    "matches_initial_seed": false,
+    "closest_initial_particle": 11,
+    "maximum_control_difference": 0.022760629653930664
+  },
+  {
+    "case": "r25_obstacle",
+    "matches_initial_seed": false,
+    "closest_initial_particle": 11,
+    "maximum_control_difference": 0.03186023235321045
+  }
+]

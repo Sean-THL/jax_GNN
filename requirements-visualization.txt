@@ -1,0 +1,3 @@
+# The base environment already includes Matplotlib and NumPy.
+# Optional SVG-to-PDF exporter for planning.visualize_optimizer_updates.
+CairoSVG==2.9.1

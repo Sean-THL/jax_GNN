@@ -1,0 +1,602 @@
+[
+  {
+    "source": "reports/filtered_results/11-11/50robots_r21_joint_filter.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_50/joint_filter/weight_30000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-11/large_particle_collision_trials/particles_50/joint_filter/weight_6900.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_100/joint_filter/weight_100.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_50/joint_filter/weight_100.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_50/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_50/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_25_r10/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_50/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_50/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/robustness_collision_trials/robots_50_r20/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_100/joint_filter/weight_100.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_50/joint_filter/weight_100.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_50/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_50/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_25_r10/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_50/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_50/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r20/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_100/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_100/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_100/joint_filter/weight_10000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_100/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_50/joint_filter/weight_10.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_50/joint_filter/weight_1000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_50/joint_filter/weight_100000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_50/joint_filter/weight_30000.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-12/single_integrator_trials/robots_50_r21/particles_50/joint_filter/weight_6900.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r10_baseline.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r10_obstacle.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r20_baseline.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r20_obstacle.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r25_baseline.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  },
+  {
+    "source": "reports/trials/11-15/single_integrator_obstacle/r25_obstacle.json",
+    "method": "gnn_cp_autodiff",
+    "reason": "hard robot-to-robot collision acceptance",
+    "metadata_flags": [
+      true,
+      true,
+      null
+    ]
+  }
+]

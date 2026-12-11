@@ -1,0 +1,45 @@
+{
+  "version": "V3",
+  "description": "Two centered 0.80 m narrow passages in sequence at x=-2 m and x=2 m.",
+  "source": "reports/trials/12-03/two_layer_corridor_v3/svgd.json",
+  "source_sha256": "0eee71d0f965a5ae95253982d09ccce0f802c6bde11b010bbfffa95e67162ac6",
+  "scenario": "planning/examples/two_layer_corridor_v3.json",
+  "summary": {
+    "optimizer": "svgd",
+    "status": "feasible",
+    "solving_seconds": 44.77657626300061,
+    "minimum_cp_bound": 22,
+    "minimum_degree": 42,
+    "maximum_components": 1,
+    "physical_overlap_pairs": 319,
+    "minimum_separation_m": 0.0024667139068159766,
+    "goal_mean_error_m": 0.016785380910316703,
+    "queue_wait_robot_seconds": 0.0,
+    "final_arrived_robots": 50,
+    "accepted_candidates": 64,
+    "shown_trajectory": "accepted selection"
+  },
+  "passage_crossings": [
+    {
+      "center_x": -2.0,
+      "robots_exited": 50
+    },
+    {
+      "center_x": 2.0,
+      "robots_exited": 50
+    }
+  ],
+  "obstacle_check": {
+    "clear": true,
+    "wall_violations": 0,
+    "minimum_body_clearance_m": null,
+    "violating_robot_intervals": 0,
+    "required_margin_m": 0.05
+  },
+  "notes": "Planar single-integrator motion displayed in 3D. Goals and robot-pair avoidance are soft costs. CP predictions on occluded graphs are unvalidated.",
+  "files": {
+    "playback.html": "637fb5e83445f74bb46cb3fd1c3d1038d6da9af6eee65e008e7ae07b3e9cb8e1",
+    "poster.png": "11d99c29d515b01083bb16fa7f9221dbcb77ae065e25c124752f16a227dc3c63",
+    "svgd_v3.mp4": "bbc4bebc863750407fcbe8263ac96c03d9d3f872386045725f5088476e0329f3"
+  }
+}

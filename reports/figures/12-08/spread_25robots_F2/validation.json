@@ -1,0 +1,46 @@
+{
+  "robots": 25,
+  "F": 2,
+  "required_r": 5,
+  "exact_snapshot_robustness": [
+    13,
+    12,
+    8,
+    5
+  ],
+  "maximum_SI_rollout_residual_m": 1.1920928955078125e-07,
+  "maximum_speed_mps": 0.2722390287464351,
+  "collision_metrics": {
+    "zero_collision": true,
+    "minimum_continuous_separation_m": 0.2620131051175632,
+    "minimum_waypoint_separation_m": 0.2620131051175632,
+    "separation_threshold_m": 0.25,
+    "violating_pairs": 0,
+    "violating_pair_intervals": 0,
+    "waypoint_pair_violations": 0,
+    "robot_radius_m": 0.1,
+    "body_diameter_m": 0.2,
+    "physical_overlap_pairs": 0,
+    "physical_overlap_pair_intervals": 0,
+    "zero_body_overlap": true,
+    "minimum_surface_gap_m": 0.062013105117563194
+  },
+  "certificate_intervals": 320,
+  "solver_witnesses_rechecked": true,
+  "vector_review": {
+    "svg_renderer": "Chrome",
+    "pdf_renderer": "Poppler",
+    "dimensions": [
+      1440,
+      570
+    ],
+    "mean_absolute_rgb_difference": 1.162783057179987
+  },
+  "source_sha256": {
+    "planning/publish_spread_robustness.py": "de5546ca06d87273a56e2eb0748bc5eac02b2e204b39a119d5cc339531a3a6ac",
+    "planning/robustness_milp.py": "1551a22076741824a791c992c43ed277242571605826fda2f5b7f4ce36a27c12",
+    "planning/examples/spread_25robots_F2_paper.json": "6328329091a6d1be9482db000849c3e2a2bdf111ca20048e30eccf4a6f536cd2"
+  },
+  "relevant_tests_passed": 12,
+  "small_graph_checks": "All 64 four-node graphs, 48 random five-to-eight-node graphs, an explicit cycle MILP case, and a complete 25-node graph."
+}

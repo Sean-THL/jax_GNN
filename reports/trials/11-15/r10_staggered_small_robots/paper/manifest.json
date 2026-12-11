@@ -1,0 +1,195 @@
+{
+  "selected": {
+    "label": "Selected trajectory",
+    "passes_final_filters": true,
+    "metrics": {
+      "waiting": {
+        "robot_wait_seconds": 61.0,
+        "intermediate_wait_seconds": 53.0,
+        "obstacle_wait_seconds": 53.0,
+        "robots_with_wait": 40,
+        "maximum_simultaneous_waiting": 40,
+        "speed_threshold_m_s": 0.05,
+        "qualifies": true
+      },
+      "collision": {
+        "zero_collision": false,
+        "minimum_continuous_separation_m": 0.0006031407982469611,
+        "minimum_waypoint_separation_m": 0.0013427856293038104,
+        "separation_threshold_m": 0.25,
+        "violating_pairs": 301,
+        "violating_pair_intervals": 9305,
+        "waypoint_pair_violations": 8874,
+        "robot_radius_m": 0.1,
+        "body_diameter_m": 0.2,
+        "physical_overlap_pairs": 258,
+        "physical_overlap_pair_intervals": 5970,
+        "zero_body_overlap": false,
+        "minimum_surface_gap_m": -0.19939685920175304
+      },
+      "minimum_cp_bound": 18,
+      "minimum_degree": 20,
+      "maximum_components": 1,
+      "goal_mean_error_m": 0.048380654772597786,
+      "route_sides": {
+        "two_sided": false,
+        "robots_routed_top": 50,
+        "robots_routed_bottom": 0,
+        "waypoint": 1,
+        "time_s": 0.05,
+        "top_count": 0,
+        "bottom_count": 0
+      }
+    },
+    "validation": {
+      "rollout_max_error_m": 3.074547505477199e-05,
+      "maximum_speed_m_s": 2.2497366820547717
+    },
+    "provenance": {
+      "population": 10,
+      "particle": 13,
+      "cost": 119.3807144165039
+    }
+  },
+  "waiting": {
+    "same_as": "selected",
+    "metrics": {
+      "waiting": {
+        "robot_wait_seconds": 61.0,
+        "intermediate_wait_seconds": 53.0,
+        "obstacle_wait_seconds": 53.0,
+        "robots_with_wait": 40,
+        "maximum_simultaneous_waiting": 40,
+        "speed_threshold_m_s": 0.05,
+        "qualifies": true
+      },
+      "collision": {
+        "zero_collision": false,
+        "minimum_continuous_separation_m": 0.0006031407982469611,
+        "minimum_waypoint_separation_m": 0.0013427856293038104,
+        "separation_threshold_m": 0.25,
+        "violating_pairs": 301,
+        "violating_pair_intervals": 9305,
+        "waypoint_pair_violations": 8874,
+        "robot_radius_m": 0.1,
+        "body_diameter_m": 0.2,
+        "physical_overlap_pairs": 258,
+        "physical_overlap_pair_intervals": 5970,
+        "zero_body_overlap": false,
+        "minimum_surface_gap_m": -0.19939685920175304
+      },
+      "minimum_cp_bound": 18,
+      "minimum_degree": 20,
+      "maximum_components": 1,
+      "goal_mean_error_m": 0.048380654772597786,
+      "route_sides": {
+        "two_sided": false,
+        "robots_routed_top": 50,
+        "robots_routed_bottom": 0,
+        "waypoint": 1,
+        "time_s": 0.05,
+        "top_count": 0,
+        "bottom_count": 0
+      }
+    }
+  },
+  "split": {
+    "label": "Rejected two-sided candidate",
+    "passes_final_filters": false,
+    "metrics": {
+      "waiting": {
+        "robot_wait_seconds": 0.05,
+        "intermediate_wait_seconds": 0.05,
+        "obstacle_wait_seconds": 0.0,
+        "robots_with_wait": 0,
+        "maximum_simultaneous_waiting": 1,
+        "speed_threshold_m_s": 0.05,
+        "qualifies": false
+      },
+      "collision": {
+        "zero_collision": false,
+        "minimum_continuous_separation_m": 0.0009819092395280385,
+        "minimum_waypoint_separation_m": 0.0013358294907321099,
+        "separation_threshold_m": 0.25,
+        "violating_pairs": 228,
+        "violating_pair_intervals": 8722,
+        "waypoint_pair_violations": 8453,
+        "robot_radius_m": 0.1,
+        "body_diameter_m": 0.2,
+        "physical_overlap_pairs": 189,
+        "physical_overlap_pair_intervals": 5985,
+        "zero_body_overlap": false,
+        "minimum_surface_gap_m": -0.19901809076047197
+      },
+      "minimum_cp_bound": 11,
+      "minimum_degree": 15,
+      "maximum_components": 2,
+      "goal_mean_error_m": 0.04644541787014735,
+      "route_sides": {
+        "two_sided": true,
+        "robots_routed_top": 29,
+        "robots_routed_bottom": 21,
+        "waypoint": 156,
+        "time_s": 7.800000000000001,
+        "top_count": 25,
+        "bottom_count": 19
+      }
+    },
+    "validation": {
+      "rollout_max_error_m": 2.2315979006037878e-05,
+      "maximum_speed_m_s": 3.0000002232395517
+    },
+    "provenance": {
+      "population": 6,
+      "particle": 99,
+      "cost": 212.2057647705078
+    }
+  },
+  "media_validation": [
+    {
+      "kind": "selected",
+      "video": "selected_motion.mp4",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "20/1"
+          }
+        ],
+        "format": {
+          "duration": "16.050000"
+        }
+      },
+      "embedded_pdf_fonts": true,
+      "png_dpi": 600
+    },
+    {
+      "kind": "split",
+      "video": "split_motion.mp4",
+      "media": {
+        "programs": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "20/1"
+          }
+        ],
+        "format": {
+          "duration": "16.050000"
+        }
+      },
+      "embedded_pdf_fonts": true,
+      "png_dpi": 600
+    }
+  ],
+  "complete": true,
+  "completed_utc": "2026-11-16T00:57:53.567862+00:00",
+  "unit_tests_passed": 92
+}

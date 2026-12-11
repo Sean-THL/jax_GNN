@@ -1,0 +1,58 @@
+{
+  "version": "V7",
+  "task": "equal-agent outward coverage",
+  "implementation_commit": "e36952da957997d2a91c220a891c856a28b8d128",
+  "raw_result": "reports/trials/12-07/outward_coverage_v7/svgd.json",
+  "raw_result_sha256": "82c1310ba7de6f46c4128e88ef5cca8a3fd2caeebe6a1f62aec1f3d473b8fa83",
+  "summary": [
+    {
+      "optimizer": "svgd",
+      "status": "feasible",
+      "solving_seconds": 181.29245542100398,
+      "minimum_cp_bound": 16,
+      "minimum_degree": 24,
+      "maximum_components": 1,
+      "certified_r": 10,
+      "continuous_robustness_certified": true,
+      "physical_overlap_pairs": 1,
+      "minimum_separation_m": 0.1636584413267215,
+      "goal_mean_error_m": 4.294408646892489,
+      "final_arrived_robots": 0,
+      "accepted_candidates": 87,
+      "shown_trajectory": "accepted selection",
+      "initial_area_m2": 4.808273322430515,
+      "final_area_m2": 13.205709715604506,
+      "initial_diameter_m": 2.5955900051198433,
+      "final_diameter_m": 4.314111140366831,
+      "robots_with_positive_radial_gain": 50,
+      "robots_above_01m": 50,
+      "min_radial_gain_m": 0.6504769581191243,
+      "median_radial_gain_m": 0.936471765452914,
+      "changed_nearest_target_count": 2
+    }
+  ],
+  "validation": {
+    "dynamics_residual_m": 1.1902302503611836e-07,
+    "maximum_velocity_mps": 0.10346880712379172,
+    "replayed_certificate_intervals": 320,
+    "tests_passed": 123,
+    "source_sha256": {
+      "planning/outward_coverage.py": "aed6c3673e3e26d4b6b7007e7898dc4af0613afdd749604d8e4943fc59da2c46",
+      "planning/run_outward_coverage.py": "7395301bb56e602adfd5c034273513ef032511946af9338e60eaa66ce94a0987",
+      "planning/examples/outward_coverage_v7.json": "dbca2d09653516f825eb1c3e82cbffb305b5cf4aa51f91bbade4c6c359b43e99",
+      "planning/control_integrator_planner.py": "50473935a2f5a4aa8d8618343972297883f849aaf600972b7f335efe3cf1b8c4",
+      "checkpoints/full_run_xK0R3I/new_gatv2.msgpack": "d68f5a7188831b67a4add6b26cd38d091a62697d0b78ee26398a6fdde2344855",
+      "calib_data.json": "81c9db89e3420dda33a43b81d9d371c415dac1f7fe454d05460eb8170bb53357"
+    }
+  },
+  "prior_versions": "V1\u2013V6 frozen artifacts preserved byte-for-byte",
+  "files": {
+    "poster.png": "66213254cde5bafb0910b322fe46889656a324df7ad142e9410fea8a4cd78530",
+    "playback.html": "82f1010afdd4915098a98d953acbee159ee2d866d60384a048bf4ebbc10ae935",
+    "svgd_v7.mp4": "536da7d4cf604ed931e29e97eab268fa7d3645a6de414456f907da1530434216",
+    "preview/preview.png": "e3fdd4e273a1ad25372a89a296e4ace4748cc5c3fedf8956532517cd7f2135e6",
+    "preview/passage.png": "f834a902a4ea7b3e8dc4b803d8bd2c1b7228341eea8ebd3d1857d1070718b2ee",
+    "preview/start.png": "5c8d5a668b07532301cb11b5c2b2a1e0bdf5b82f3bea72b6e6ab8a00247ca946",
+    "preview/fpv.png": "92be79f85f6440866e9d791d618a05a2883aa86bb94b9b833031e590871363e1"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slides": 15,
+  "total_seconds": 180,
+  "clock_samples": 360,
+  "checks": [
+    {
+      "slide": "title",
+      "result": {
+        "slide": "title",
+        "local": 4,
+        "signature": "[\"title\",[\"two-layer\",4],[\"coverage\",4]]",
+        "media": [
+          {
+            "clip": "two-layer",
+            "time": 4,
+            "ready": 4
+          },
+          {
+            "clip": "coverage",
+            "time": 4,
+            "ready": 4
+          }
+        ]
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "motivation",
+      "result": {
+        "slide": "motivation",
+        "local": 4,
+        "signature": "[\"motivation\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "pipeline",
+      "result": {
+        "slide": "pipeline",
+        "local": 7,
+        "signature": "[\"pipeline\",0.14,0.14,0.14,1,1,1,1,0.14,0.14]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "training",
+      "result": {
+        "slide": "training",
+        "local": 6,
+        "signature": "[\"training\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "calibration",
+      "result": {
+        "slide": "calibration",
+        "local": 7,
+        "signature": "[\"calibration\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "controls",
+      "result": {
+        "slide": "controls",
+        "local": 6,
+        "signature": "[\"controls\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "cost",
+      "result": {
+        "slide": "cost",
+        "local": 7,
+        "signature": "[\"cost\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "gradient",
+      "result": {
+        "slide": "gradient",
+        "local": 6,
+        "signature": "[\"gradient\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "optimizers",
+      "result": {
+        "slide": "optimizers",
+        "local": 5,
+        "signature": "[\"optimizers\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "acceptance",
+      "result": {
+        "slide": "acceptance",
+        "local": 7,
+        "signature": "[\"acceptance\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "comparison",
+      "result": {
+        "slide": "comparison",
+        "local": 5,
+        "signature": "[\"comparison\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "scenarios",
+      "result": {
+        "slide": "scenarios",
+        "local": 5,
+        "signature": "[\"scenarios\",[\"corridor\",5],[\"two-layer\",5]]",
+        "media": [
+          {
+            "clip": "corridor",
+            "time": 5,
+            "ready": 4
+          },
+          {
+            "clip": "two-layer",
+            "time": 5,
+            "ready": 4
+          }
+        ]
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "coverage-objective",
+      "result": {
+        "slide": "coverage-objective",
+        "local": 7,
+        "signature": "[\"coverage-objective\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "coverage-video",
+      "result": {
+        "slide": "coverage-video",
+        "local": 8,
+        "signature": "[\"coverage-video\",[\"coverage\",8]]",
+        "media": [
+          {
+            "clip": "coverage",
+            "time": 8,
+            "ready": 4
+          }
+        ]
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    },
+    {
+      "slide": "results",
+      "result": {
+        "slide": "results",
+        "local": 6,
+        "signature": "[\"results\"]",
+        "media": []
+      },
+      "layout": {
+        "outside": [],
+        "collide": []
+      }
+    }
+  ],
+  "paused": "paused",
+  "resumed": "playing",
+  "motion": [
+    {
+      "time": 0.586033,
+      "ready": 4,
+      "error": null,
+      "paused": false
+    }
+  ],
+  "malformed": "90.000",
+  "errors": []
+}

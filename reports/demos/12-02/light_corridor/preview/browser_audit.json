@@ -1,0 +1,45 @@
+{
+  "checks": [
+    {
+      "name": "panels within 1920x1080",
+      "pass": true
+    },
+    {
+      "name": "HUD clears controls at 1920",
+      "pass": true
+    },
+    {
+      "name": "panels within 1366x768",
+      "pass": true
+    },
+    {
+      "name": "HUD clears controls at 1366",
+      "pass": true
+    },
+    {
+      "name": "planner tabs",
+      "pass": true
+    },
+    {
+      "name": "expandable metrics",
+      "pass": true
+    },
+    {
+      "name": "all robots arrived",
+      "pass": true
+    },
+    {
+      "name": "playback advances",
+      "pass": true
+    },
+    {
+      "name": "first-person reticle",
+      "pass": true
+    },
+    {
+      "name": "no runtime errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}
